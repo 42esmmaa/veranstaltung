@@ -5,7 +5,7 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { createApp } from '../src/app.mts';
 import { createAccessTokenVerifier, OrganizerRoleRequired } from '../src/auth.js';
 import type { db } from '../src/db/client.js';
-import { eventQuery } from '../src/veranstaltung/router/input.mts';
+import { eventQuery, readExpectedVersion } from '../src/veranstaltung/router/input.mts';
 import { createPage } from '../src/veranstaltung/router/page.mts';
 import { createPageable } from '../src/veranstaltung/service/pageable.mts';
 import { OrtSchema } from '../src/veranstaltung/validation/ort-validation.js';
@@ -338,6 +338,53 @@ test('CORS erlaubt die Ursprünge der Vorlage und beantwortet Preflights vor der
   assert.ok(exposed?.includes('ETag'));
   assert.ok(exposed?.includes('Location'));
   assert.ok(unauthorized.headers.get('Vary')?.includes('Origin'));
+});
+
+test('Komprimierung liefert gzip und erhält die starken Veranstaltungs-ETags', async () => {
+  const row = { id: 1, version: 0, titel: 'Jazzabend' };
+  const database = {
+    query: { veranstaltung: { findFirst: async () => row } },
+  } as unknown as typeof db;
+  const app = createApp(database, undefined, pino({ level: 'silent' }));
+  const plain = await app.request('/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://localhost:5173' },
+    body: JSON.stringify({ query: '{ __typename }' }),
+  });
+  const compressed = await app.request('/graphql', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept-Encoding': 'gzip',
+      Origin: 'https://localhost:5173',
+    },
+    body: JSON.stringify({ query: '{ __typename }' }),
+  });
+  assert.equal(compressed.status, 200);
+  assert.equal(compressed.headers.get('Content-Encoding'), 'gzip');
+  assert.equal(plain.headers.get('Content-Encoding'), null);
+  const decoded = new Response(compressed.body?.pipeThrough(new DecompressionStream('gzip')));
+  assert.deepEqual(await decoded.json(), await plain.json());
+  const vary = compressed.headers.get('Vary');
+  assert.ok(vary?.includes('Accept-Encoding'));
+  assert.ok(vary?.includes('Origin'));
+
+  const found = await app.request('/veranstaltungen/1', {
+    headers: { 'Accept-Encoding': 'gzip' },
+  });
+  assert.equal(found.status, 200);
+  assert.equal(found.headers.get('Content-Encoding'), null);
+  assert.equal(found.headers.get('Cache-Control'), 'no-transform');
+  assert.equal(found.headers.get('ETag'), '"0"');
+  assert.equal(readExpectedVersion(found.headers.get('ETag') ?? undefined), 0);
+  assert.deepEqual(await found.json(), row);
+  const cached = await app.request('/veranstaltungen/1', {
+    headers: { 'Accept-Encoding': 'gzip', 'If-None-Match': '"0"' },
+  });
+  assert.equal(cached.status, 304);
+  assert.equal(cached.headers.get('ETag'), '"0"');
+  assert.equal(cached.headers.get('Content-Encoding'), null);
+  assert.equal(await cached.text(), '');
 });
 
 test('GET / und GET /health', async () => {

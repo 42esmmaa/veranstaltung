@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { compress } from 'hono/compress';
 import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
@@ -39,7 +40,7 @@ export function createApp(
   metricsEnabled = false,
 ) {
   const app = new Hono<{ Variables: LoggingVariables & { organizer: Organizer } }>();
-  app.use('*', secureHeaders(), cors(corsOptions), securityHeaders);
+  app.use('*', secureHeaders(), cors(corsOptions), securityHeaders, compress());
   app.use('*', requestLogger(logger), responseTime);
   if (metricsEnabled) {
     const metrics = createMetrics();

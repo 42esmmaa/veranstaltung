@@ -104,7 +104,7 @@ HTTP-Konfiguration mit `127.0.0.1` ist für den Appstart mit `pnpm dev` vorgeseh
 Mit leeren OIDC-Variablen funktionieren öffentliche Lesezugriffe; Schreibzugriffe sind
 deaktiviert.
 
-## CORS und Sicherheitsheader
+## CORS, Sicherheitsheader und Komprimierung
 
 Die globalen HTTP-Middlewares folgen der Dozentenvorlage. `secureHeaders()` und
 die zusätzlichen Header `X-Content-Type-Options: nosniff` sowie
@@ -123,6 +123,14 @@ Der in der Vorlage als `If-Not-Match` bezeichnete Header ist auf den tatsächlic
 von unserer API verwendeten HTTP-Header `If-None-Match` korrigiert.
 `ETag` und `Location` sind für Browserclients lesbar; der Preflight-Cache gilt
 wie in der Vorlage für 86.400 Sekunden.
+
+Wie in der Vorlage folgt anschließend die globale Middleware `compress()` mit
+Hono-Standardeinstellungen. Clients handeln die Komprimierung über `Accept-Encoding`
+aus. Der Einzelabruf einer Veranstaltung setzt `Cache-Control: no-transform`:
+Unsere Hono-Version würde dessen starken ETag bei der Komprimierung sonst in einen
+schwachen ETag umwandeln. Der unveränderte starke ETag wird für `If-Match` beim
+Ersetzen der Veranstaltung benötigt. Dieser Einzelabruf bleibt deshalb unkomprimiert;
+die übrigen geeigneten Antworten können komprimiert werden.
 
 ## Prüfungen und GitHub Actions
 

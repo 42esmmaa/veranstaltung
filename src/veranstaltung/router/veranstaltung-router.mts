@@ -44,6 +44,8 @@ export function createRouter(database: typeof db) {
     const { id } = validate(eventParams, c.req.param());
     const row = await findById(database, id);
     const etag = formatVersionTag(row.version);
+    // Der starke ETag muss unverändert für If-Match verwendbar bleiben.
+    c.header('Cache-Control', 'no-transform');
     c.header('ETag', etag);
     const ifNoneMatch = c.req.header('If-None-Match');
     if (
