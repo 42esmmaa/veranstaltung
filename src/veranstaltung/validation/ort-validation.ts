@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { text } from './common-validation.js';
 
-export const OrtSchema = z.object({
+export const OrtSchema = z.strictObject({
   name: text(),
   strasse: text(),
   plz: text(20),

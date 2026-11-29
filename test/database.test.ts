@@ -39,8 +39,9 @@ async function testRest() {
     kategorie: 'KONZERT',
     preis: '12.50',
     schlagwoerter: ['rest-jazz'],
-    veranstalterId: 'spoofed',
   };
+  const spoofed = await request(path, 'POST', { ...event, veranstalterId: 'spoofed' });
+  assert.equal(spoofed.status, 422);
   const created = await request(path + '?ignored=1', 'POST', event);
   assert.equal(created.status, 201);
   assert.equal(await created.text(), '');
@@ -52,6 +53,15 @@ async function testRest() {
   try {
     assert.equal(createdEvent.veranstalterId, 'rest-owner');
     const eventPath = `${path}/${id}`;
+    const spoofedUpdate = await request(
+      eventPath,
+      'PUT',
+      { ...event, veranstalterId: 'spoofed' },
+      'owner',
+      '"0"',
+    );
+    assert.equal(spoofedUpdate.status, 422);
+    assert.equal((await (await app.request(eventPath)).json()).veranstalterId, 'rest-owner');
     assert.equal(location, `http://localhost${eventPath}`);
     assert.equal(createdEvent.version, 0);
     assert.equal(created.headers.get('ETag'), '"0"');

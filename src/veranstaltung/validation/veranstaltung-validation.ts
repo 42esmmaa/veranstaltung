@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { kategorieEnum } from '../../db/schema.js';
 import { boundedInteger, date, price, text } from './common-validation.js';
 
-export const VeranstaltungSchema = z.object({
+export const VeranstaltungSchema = z.strictObject({
   titel: text(),
   datum: date,
   kategorie: z.enum(kategorieEnum.enumValues),

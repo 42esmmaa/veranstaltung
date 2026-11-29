@@ -245,6 +245,45 @@ test('Zod normalisiert gültige Werte und prüft die fachlichen Grenzen', () => 
   assert.deepEqual(eventQuery.parse({ q: ' Jazz ' }), { q: 'Jazz' });
 });
 
+test('REST weist zusätzliche Body-Felder wie die Dozentenvorlage zurück', async () => {
+  const app = createApp(
+    {} as typeof db,
+    async () => ({ subject: 'owner' }),
+    pino({ level: 'silent' }),
+  );
+  const event = {
+    titel: 'Jazzabend',
+    datum: '2027-02-01T19:00:00+01:00',
+    kategorie: 'KONZERT',
+    preis: '12.50',
+  };
+  const place = { name: 'Halle', strasse: 'Markt 1', plz: '12345', stadt: 'Karlsruhe' };
+  const ticket = { bezeichnung: 'Standard', preis: '12.50', kontingent: 10 };
+  for (const [path, method, body] of [
+    ['/veranstaltungen', 'POST', event],
+    ['/veranstaltungen/1', 'PUT', event],
+    ['/veranstaltungen/1/ort', 'PUT', place],
+    ['/veranstaltungen/1/tickets', 'POST', ticket],
+    ['/veranstaltungen/1/tickets/1', 'PUT', ticket],
+  ] as const) {
+    const response = await app.request(path, {
+      method,
+      headers: {
+        Authorization: 'Bearer test',
+        'Content-Type': 'application/json',
+        'If-Match': '"0"',
+      },
+      body: JSON.stringify({ ...body, veranstalterId: 'spoofed' }),
+    });
+    assert.equal(response.status, 422);
+    assert.equal(response.headers.get('Content-Type'), 'application/problem+json');
+    const problem = await response.json();
+    assert.equal(problem.status, 422);
+    assert.equal(problem.errors[0].feld, 'body');
+    assert.ok(problem.errors[0].nachricht.includes('veranstalterId'));
+  }
+});
+
 test('Seiteneinteilung verwendet die Vorgaben der Dozentenvorlage', () => {
   assert.deepEqual(createPageable({}), { number: 0, size: 5 });
   assert.deepEqual(createPageable({ number: '2', size: '10' }), { number: 1, size: 10 });

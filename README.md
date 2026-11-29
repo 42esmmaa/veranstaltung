@@ -104,6 +104,17 @@ HTTP-Konfiguration mit `127.0.0.1` ist für den Appstart mit `pnpm dev` vorgeseh
 Mit leeren OIDC-Variablen funktionieren öffentliche Lesezugriffe; Schreibzugriffe sind
 deaktiviert.
 
+## Validierung der Schreibzugriffe
+
+Die Zod-Schemas für Veranstaltungen, Orte und Tickets verwenden wie die fachlichen
+Schemas der Dozentenvorlage `z.strictObject()`. Zusätzliche Felder in REST-Bodies
+werden mit `422` und Problem Details abgewiesen. Beispielsweise dürfen `id`,
+`version` und `veranstalterId` nicht im Veranstaltungs-Body mitgesendet werden:
+Die ID wird serverseitig vergeben, die erwartete Version steht bei Änderungen in
+`If-Match`, und der Eigentümer wird aus dem geprüften Token bestimmt.
+GraphQL verwendet dieselben Zod-Schemas für Mutationen; unbekannte Input-Felder
+werden bereits durch die GraphQL-Eingabetypen abgewiesen.
+
 ## CORS, Sicherheitsheader und Komprimierung
 
 Die globalen HTTP-Middlewares folgen der Dozentenvorlage. `secureHeaders()` und
