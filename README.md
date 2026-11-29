@@ -104,6 +104,26 @@ HTTP-Konfiguration mit `127.0.0.1` ist für den Appstart mit `pnpm dev` vorgeseh
 Mit leeren OIDC-Variablen funktionieren öffentliche Lesezugriffe; Schreibzugriffe sind
 deaktiviert.
 
+## CORS und Sicherheitsheader
+
+Die globalen HTTP-Middlewares folgen der Dozentenvorlage. `secureHeaders()` und
+die zusätzlichen Header `X-Content-Type-Options: nosniff` sowie
+`X-Frame-Options: SAMEORIGIN` werden vor den Routen registriert.
+
+Die CORS-Konfiguration liegt wie in der Vorlage unter `src/config/cors-options.mts`.
+Erlaubt sind `https://localhost:4200`, `https://localhost:5173` und
+`https://localhost:8843`. Schema und Port müssen genau übereinstimmen; HTTP-Adressen
+sind damit nicht für Browserzugriffe von einem anderen Ursprung freigegeben.
+Bruno und PowerShell benötigen keine CORS-Freigabe.
+Preflight-Anfragen werden vor der Tokenprüfung beantwortet. Schreibzugriffe benötigen
+weiterhin ein gültiges Veranstalter-Token.
+
+Für unsere Hono-Version heißen die Optionen `allowHeaders` und `exposeHeaders`.
+Der in der Vorlage als `If-Not-Match` bezeichnete Header ist auf den tatsächlich
+von unserer API verwendeten HTTP-Header `If-None-Match` korrigiert.
+`ETag` und `Location` sind für Browserclients lesbar; der Preflight-Cache gilt
+wie in der Vorlage für 86.400 Sekunden.
+
 ## Prüfungen und GitHub Actions
 
 Die Abhängigkeiten mit dem versionierten Lockfile installieren:

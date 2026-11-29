@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import type { Logger } from 'pino';
 import { OrganizerRoleRequired, type AccessTokenVerifier, type Organizer } from './auth.js';
+import { corsOptions } from './config/cors-options.mts';
 import type { db } from './db/client.js';
 import { getLogger, type LoggingVariables } from './logger/logger.mts';
 import { requestLogger } from './logger/request-logger.mts';
@@ -37,7 +39,7 @@ export function createApp(
   metricsEnabled = false,
 ) {
   const app = new Hono<{ Variables: LoggingVariables & { organizer: Organizer } }>();
-  app.use('*', secureHeaders(), securityHeaders);
+  app.use('*', secureHeaders(), cors(corsOptions), securityHeaders);
   app.use('*', requestLogger(logger), responseTime);
   if (metricsEnabled) {
     const metrics = createMetrics();

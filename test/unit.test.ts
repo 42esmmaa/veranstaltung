@@ -290,6 +290,56 @@ test('Globale Sicherheitsheader gelten auch für REST- und GraphQL-Fehler', asyn
   }
 });
 
+test('CORS erlaubt die Ursprünge der Vorlage und beantwortet Preflights vor der Anmeldung', async () => {
+  const app = createApp({} as typeof db, undefined, pino({ level: 'silent' }));
+  for (const origin of [
+    'https://localhost:4200',
+    'https://localhost:5173',
+    'https://localhost:8843',
+  ]) {
+    for (const path of ['/veranstaltungen/1', '/graphql']) {
+      const response = await app.request(path, {
+        method: 'OPTIONS',
+        headers: {
+          Origin: origin,
+          'Access-Control-Request-Method': 'PUT',
+          'Access-Control-Request-Headers': 'authorization,content-type,if-match,if-none-match',
+        },
+      });
+      assert.equal(response.status, 204);
+      assert.equal(await response.text(), '');
+      assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+      assert.equal(
+        response.headers.get('Access-Control-Allow-Methods'),
+        'GET,HEAD,POST,PUT,DELETE',
+      );
+      assert.equal(response.headers.get('Access-Control-Max-Age'), '86400');
+      const allowed = response.headers
+        .get('Access-Control-Allow-Headers')
+        ?.toLowerCase()
+        .split(',');
+      for (const header of ['authorization', 'content-type', 'if-match', 'if-none-match']) {
+        assert.ok(allowed?.includes(header));
+      }
+      assert.equal(response.headers.get('Access-Control-Allow-Credentials'), null);
+    }
+  }
+  const forbiddenOrigin = await app.request('/health', {
+    headers: { Origin: 'https://fremd.example' },
+  });
+  assert.equal(forbiddenOrigin.headers.get('Access-Control-Allow-Origin'), null);
+  const unauthorized = await app.request('/veranstaltungen', {
+    method: 'POST',
+    headers: { Origin: 'https://localhost:5173' },
+  });
+  assert.equal(unauthorized.status, 503);
+  assert.equal(unauthorized.headers.get('Access-Control-Allow-Origin'), 'https://localhost:5173');
+  const exposed = unauthorized.headers.get('Access-Control-Expose-Headers')?.split(',');
+  assert.ok(exposed?.includes('ETag'));
+  assert.ok(exposed?.includes('Location'));
+  assert.ok(unauthorized.headers.get('Vary')?.includes('Origin'));
+});
+
 test('GET / und GET /health', async () => {
   const app = createApp({} as typeof db);
   for (const [path, body] of [
