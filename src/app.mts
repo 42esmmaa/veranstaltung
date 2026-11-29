@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
+import { secureHeaders } from 'hono/secure-headers';
 import type { Logger } from 'pino';
 import { OrganizerRoleRequired, type AccessTokenVerifier, type Organizer } from './auth.js';
 import type { db } from './db/client.js';
@@ -22,6 +24,12 @@ function databaseCode(error: unknown): unknown {
   return 'code' in error ? error.code : databaseCode(error.cause);
 }
 
+const securityHeaders = createMiddleware(async (c, next) => {
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'SAMEORIGIN');
+  await next();
+});
+
 export function createApp(
   database: typeof db,
   verify?: AccessTokenVerifier,
@@ -29,6 +37,7 @@ export function createApp(
   metricsEnabled = false,
 ) {
   const app = new Hono<{ Variables: LoggingVariables & { organizer: Organizer } }>();
+  app.use('*', secureHeaders(), securityHeaders);
   app.use('*', requestLogger(logger), responseTime);
   if (metricsEnabled) {
     const metrics = createMetrics();

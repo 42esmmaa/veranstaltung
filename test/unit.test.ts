@@ -264,6 +264,32 @@ test('Seiteneinteilung verwendet die Vorgaben der Dozentenvorlage', () => {
   );
 });
 
+test('Globale Sicherheitsheader gelten auch für REST- und GraphQL-Fehler', async () => {
+  const app = createApp({} as typeof db, undefined, pino({ level: 'silent' }));
+  const graphql = await app.request('/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: '{ unbekanntesFeld }' }),
+  });
+  const responses = [
+    await app.request('/health'),
+    await app.request('/unbekannt'),
+    await app.request('/veranstaltungen', { method: 'POST' }),
+    await app.request('/veranstaltungen/ungueltig'),
+  ];
+  assert.deepEqual(
+    responses.slice(0, 4).map((response) => response.status),
+    [200, 404, 503, 400],
+  );
+  assert.ok(Array.isArray((await graphql.json()).errors));
+  for (const response of [...responses, graphql]) {
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+    assert.ok(response.headers.has('Strict-Transport-Security'));
+  }
+});
+
 test('GET / und GET /health', async () => {
   const app = createApp({} as typeof db);
   for (const [path, body] of [
