@@ -99,6 +99,23 @@ test('REST lehnt nicht autorisierte und ungültige Schreibanfragen vor dem DB-Zu
   }
 });
 
+test('REST prüft Accept bei Suche und Einzelabruf wie die Dozentenvorlage', async () => {
+  const app = createApp({} as typeof db, undefined, pino({ level: 'silent' }));
+  for (const path of ['/veranstaltungen?ab=morgen', '/veranstaltungen/ungueltig']) {
+    for (const accept of ['application/xml', 'text/plain']) {
+      const response = await app.request(path, { headers: { Accept: accept } });
+      assert.equal(response.status, 406);
+      assert.equal(await response.text(), '');
+    }
+    for (const accept of [undefined, '*/*', 'application/json', 'APPLICATION/JSON', 'text/html']) {
+      const response = await app.request(path, {
+        headers: accept === undefined ? {} : { Accept: accept },
+      });
+      assert.equal(response.status, 400);
+    }
+  }
+});
+
 test('REST liefert Problem Details für fehlende Routen und interne Fehler', async () => {
   const unknown = await createApp({} as typeof db).request('/unbekannt');
   assert.equal(unknown.status, 404);

@@ -22,6 +22,10 @@ export function createRouter(database: typeof db) {
   const router = new Hono();
 
   router.get('/', async (c) => {
+    const accept = c.req.header('Accept')?.toLowerCase() ?? '*/*';
+    if (accept !== '*/*' && !/(?:json|html)/u.test(accept)) {
+      return c.body(null, 406);
+    }
     const suchparameter = validate(eventQuery, c.req.query());
     const pageable = createPageable({ number: c.req.query('page'), size: c.req.query('size') });
     const slice = await find(database, {
@@ -33,6 +37,10 @@ export function createRouter(database: typeof db) {
   });
 
   router.get('/:id', async (c) => {
+    const accept = c.req.header('Accept')?.toLowerCase() ?? '*/*';
+    if (accept !== '*/*' && !/(?:json|html)/u.test(accept)) {
+      return c.body(null, 406);
+    }
     const { id } = validate(eventParams, c.req.param());
     const row = await findById(database, id);
     const etag = formatVersionTag(row.version);
