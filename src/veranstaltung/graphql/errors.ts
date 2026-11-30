@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import { ZodError } from 'zod';
-import { NotFoundError, StaleVersionError } from '../service/errors.js';
+import { NotFoundError, StaleVersionError } from '../service/errors.mts';
 
 export const handleError = (error: unknown): never => {
   if (error instanceof StaleVersionError) {

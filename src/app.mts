@@ -18,7 +18,7 @@ import { createGraphqlApp } from './veranstaltung/graphql/graphql-app.js';
 import { ValidationError } from './veranstaltung/router/input.mts';
 import { createRouter as createVeranstaltungRouter } from './veranstaltung/router/veranstaltung-router.mts';
 import { createRouter as createVeranstaltungWriteRouter } from './veranstaltung/router/veranstaltung-write-router.mts';
-import { NotFoundError, StaleVersionError } from './veranstaltung/service/errors.js';
+import { NotFoundError, StaleVersionError } from './veranstaltung/service/errors.mts';
 
 function databaseCode(error: unknown): unknown {
   if (!(error instanceof Error)) {

@@ -9,7 +9,7 @@ import {
   update,
   updateOrt,
   updateTicket,
-} from '../service/veranstaltung-write-service.js';
+} from '../service/veranstaltung-write-service.mts';
 import { boundedInteger } from '../validation/common-validation.mts';
 import { OrtSchema } from '../validation/ort-validation.mts';
 import { TicketSchema } from '../validation/ticket-validation.mts';

@@ -10,7 +10,7 @@ import {
   update,
   updateOrt,
   updateTicket,
-} from '../service/veranstaltung-write-service.js';
+} from '../service/veranstaltung-write-service.mts';
 import { OrtSchema } from '../validation/ort-validation.mts';
 import { TicketSchema } from '../validation/ticket-validation.mts';
 import { VeranstaltungSchema } from '../validation/veranstaltung-validation.mts';

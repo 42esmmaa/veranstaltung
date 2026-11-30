@@ -7,7 +7,7 @@ import {
   findOrtByVeranstaltungId,
   findTicketById,
   findTicketsByVeranstaltungId,
-} from '../service/veranstaltung-service.js';
+} from '../service/veranstaltung-service.mts';
 import {
   eventParams,
   eventQuery,

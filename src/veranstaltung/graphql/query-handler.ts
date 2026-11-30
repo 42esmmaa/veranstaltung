@@ -1,12 +1,12 @@
 import type { db } from '../../db/client.js';
-import { NotFoundError } from '../service/errors.js';
+import { NotFoundError } from '../service/errors.mts';
 import {
   find,
   findById,
   findOrtByVeranstaltungId,
   findTicketById,
   findTicketsByVeranstaltungId,
-} from '../service/veranstaltung-service.js';
+} from '../service/veranstaltung-service.mts';
 import { SuchparameterSchema } from '../validation/veranstaltung-validation.mts';
 import { handleError } from './errors.js';
 import {

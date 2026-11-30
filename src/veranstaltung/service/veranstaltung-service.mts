@@ -1,9 +1,9 @@
 import { and, asc, count, eq, gte, ilike, sql } from 'drizzle-orm';
 import type { db } from '../../db/client.js';
 import { ticket, veranstaltung } from '../../db/schema.js';
-import { NotFoundError } from './errors.js';
+import { NotFoundError } from './errors.mts';
 import type { Slice } from './slice.mts';
-import type { Suchparameter } from './suchparameter.js';
+import type { Suchparameter } from './suchparameter.mts';
 
 export const findById = async (database: typeof db, id: number) => {
   const row = await database.query.veranstaltung.findFirst({ where: { id } });
