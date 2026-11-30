@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Organizer } from '../../auth.js';
-import type { db } from '../../db/client.js';
+import type { db } from '../../config/db.mts';
 import {
   deleteFn,
   deleteOrt,

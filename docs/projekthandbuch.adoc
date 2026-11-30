@@ -27,8 +27,8 @@ image::komponenten.svg[Komponenten und Abhängigkeiten der Veranstaltungs-API]
 |`src/veranstaltung/router` |REST-Pfade, HTTP-Statuscodes, Seiteneinteilung und bedingte Anfragen behandeln.
 |`src/veranstaltung/graphql` |GraphQL-Schema und Resolver mit Yoga bereitstellen.
 |`src/veranstaltung/validation`, `src/veranstaltung/service` |Eingaben mit Zod prüfen und Suche, Änderungen sowie Versionsprüfung umsetzen.
-|`src/auth.ts`, `src/db/ownership.ts` |Tokens und Veranstalterrolle prüfen sowie Schreiboperationen auf eigene Einträge begrenzen.
-|`src/db`, `drizzle` |PostgreSQL-Verbindung, Schema, Relationen und versionierte Migrationen bereitstellen.
+|`src/auth.ts`, `src/db/ownership.mts` |Tokens und Veranstalterrolle prüfen sowie Schreiboperationen auf eigene Einträge begrenzen.
+|`src/config/db.mts`, `src/db`, `drizzle` |PostgreSQL-Verbindung, Schema, Relationen und versionierte Migrationen bereitstellen.
 |`src/logger` |Anfragen mit Request-ID, Status und Dauer in strukturierten Pino-Logs erfassen.
 |===
 

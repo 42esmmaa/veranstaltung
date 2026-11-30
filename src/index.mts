@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.mts';
 import { createAccessTokenVerifier } from './auth.js';
-import { db } from './db/client.js';
+import { db } from './config/db.mts';
 import { getLogger } from './logger/logger.mts';
 
 const port = Number(process.env['PORT'] ?? 3000);

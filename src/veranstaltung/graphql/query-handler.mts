@@ -1,4 +1,4 @@
-import type { db } from '../../db/client.js';
+import type { db } from '../../config/db.mts';
 import { NotFoundError } from '../service/errors.mts';
 import {
   find,

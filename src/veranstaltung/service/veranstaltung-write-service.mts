@@ -1,8 +1,8 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Organizer } from '../../auth.js';
-import type { db } from '../../db/client.js';
-import { ownerScope } from '../../db/ownership.js';
-import { ort, ticket, veranstaltung } from '../../db/schema.js';
+import type { db } from '../../config/db.mts';
+import { ownerScope } from '../../db/ownership.mts';
+import { ort, ticket, veranstaltung } from '../../db/schema.mts';
 import { NotFoundError, StaleVersionError } from './errors.mts';
 import type { OrtType } from '../validation/ort-validation.mts';
 import type { TicketType } from '../validation/ticket-validation.mts';

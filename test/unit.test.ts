@@ -4,7 +4,7 @@ import { pino } from 'pino';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { createApp } from '../src/app.mts';
 import { createAccessTokenVerifier, OrganizerRoleRequired } from '../src/auth.js';
-import type { db } from '../src/db/client.js';
+import type { db } from '../src/config/db.mts';
 import { eventQuery, readExpectedVersion } from '../src/veranstaltung/router/input.mts';
 import { createPage } from '../src/veranstaltung/router/page.mts';
 import { createPageable } from '../src/veranstaltung/service/pageable.mts';

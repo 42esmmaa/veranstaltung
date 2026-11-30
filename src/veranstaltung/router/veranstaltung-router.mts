@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import type { db } from '../../db/client.js';
+import type { db } from '../../config/db.mts';
 import { createPageable } from '../service/pageable.mts';
 import {
   find,

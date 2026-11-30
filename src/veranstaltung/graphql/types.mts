@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { veranstaltung } from '../../db/schema.js';
+import type { veranstaltung } from '../../db/schema.mts';
 import type { Suchparameter } from '../service/suchparameter.mts';
 import { boundedInteger } from '../validation/common-validation.mts';
 import type { OrtSchema } from '../validation/ort-validation.mts';

@@ -1,5 +1,5 @@
 import { defineRelations } from 'drizzle-orm';
-import { ort, ticket, veranstaltung } from './schema.js';
+import { ort, ticket, veranstaltung } from './schema.mts';
 
 export const relations = defineRelations({ ort, ticket, veranstaltung }, (rel) => ({
   veranstaltung: {

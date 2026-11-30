@@ -8,7 +8,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import type { Logger } from 'pino';
 import { OrganizerRoleRequired, type AccessTokenVerifier, type Organizer } from './auth.js';
 import { corsOptions } from './config/cors-options.mts';
-import type { db } from './db/client.js';
+import type { db } from './config/db.mts';
 import { getLogger, type LoggingVariables } from './logger/logger.mts';
 import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';

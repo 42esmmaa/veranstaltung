@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { kategorieEnum } from '../../db/schema.js';
+import { kategorieEnum } from '../../db/schema.mts';
 import { boundedInteger, date, price, text } from './common-validation.mts';
 
 export const VeranstaltungSchema = z.strictObject({

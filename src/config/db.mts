@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PoolConfig } from 'pg';
-import { relations } from './relations.js';
+import { relations } from '../db/relations.mts';
 
 const databaseUrl = process.env['DATABASE_URL'];
 if (!databaseUrl) {

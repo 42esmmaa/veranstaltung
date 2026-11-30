@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Organizer } from '../auth.js';
-import type { db } from './client.js';
-import { ort, ticket, veranstaltung } from './schema.js';
+import type { db } from '../config/db.mts';
+import { ort, ticket, veranstaltung } from './schema.mts';
 
 export function ownerScope(database: Pick<typeof db, 'select'>, organizer: Organizer) {
   const ownedEvents = database
