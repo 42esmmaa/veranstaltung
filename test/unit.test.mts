@@ -427,11 +427,13 @@ test('Komprimierung liefert gzip und erhält die starken Veranstaltungs-ETags', 
   assert.equal(await cached.text(), '');
 });
 
-test('GET / und GET /health', async () => {
+test('Startseite und Health-Routen sind ohne Anmeldung und Datenbankzugriff erreichbar', async () => {
   const app = createApp({} as typeof db);
   for (const [path, body] of [
     ['/', { message: 'Veranstaltungs-API ist bereit' }],
     ['/health', { status: 'ok' }],
+    ['/health/liveness', { status: 'up' }],
+    ['/health/readiness', { status: 'up' }],
   ] as const) {
     const response = await app.request(path);
     assert.equal(response.status, 200);

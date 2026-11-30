@@ -104,6 +104,16 @@ HTTP-Konfiguration mit `127.0.0.1` ist für den Appstart mit `pnpm dev` vorgeseh
 Mit leeren OIDC-Variablen funktionieren öffentliche Lesezugriffe; Schreibzugriffe sind
 deaktiviert.
 
+## Health-Endpunkte
+
+Wie in der Dozentenvorlage liegt der Health-Router unter `src/admin/health-router.mts`.
+`GET /health/liveness` und `GET /health/readiness` liefern ohne Anmeldung
+`200` mit `{"status":"up"}`. Beide bestätigen wie in der Vorlage nur, dass die
+HTTP-App antwortet; PostgreSQL und Keycloak werden dabei nicht geprüft.
+`GET /health` bleibt für bestehende Docker- und Bruno-Prüfungen mit
+`{"status":"ok"}` erhalten. Die Health-Aufrufe werden nicht in die HTTP-Zähler und
+Antwortzeit-Histogramme aufgenommen.
+
 ## Validierung der Schreibzugriffe
 
 Die Zod-Schemas für Veranstaltungen, Orte und Tickets verwenden wie die fachlichen

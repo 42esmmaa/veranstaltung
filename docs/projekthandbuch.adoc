@@ -24,6 +24,7 @@ image::komponenten.svg[Komponenten und Abhängigkeiten der Veranstaltungs-API]
 |===
 |Baustein |Aufgabe
 |`src/app.mts`, `src/index.mts` |HTTP-Server starten, REST und GraphQL anbinden, REST-Fehler zentral behandeln.
+|`src/admin/health-router.mts` |`/health`, `/health/liveness` und `/health/readiness` bereitstellen. Wie in der Vorlage wird die HTTP-App geprüft, nicht die Erreichbarkeit von PostgreSQL oder Keycloak.
 |`src/veranstaltung/router` |REST-Pfade, HTTP-Statuscodes, Seiteneinteilung und bedingte Anfragen behandeln.
 |`src/veranstaltung/graphql` |GraphQL-Schema und Resolver mit Yoga bereitstellen.
 |`src/veranstaltung/validation`, `src/veranstaltung/service` |Eingaben mit Zod prüfen und Suche, Änderungen sowie Versionsprüfung umsetzen.

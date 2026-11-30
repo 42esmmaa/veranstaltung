@@ -9,6 +9,8 @@ test('Prometheus-Metriken zählen Statusklassen und verwenden nur Routenmuster',
   app.use('*', track);
   app.get('/metrics', scrape);
   app.get('/health', (c) => c.text('ok'));
+  app.get('/health/liveness', (c) => c.text('up'));
+  app.get('/health/readiness', (c) => c.text('up'));
   app.get('/veranstaltungen/:id', (c) => c.text('ok'));
   app.post('/graphql', () => {
     throw new Error('Testfehler');
@@ -17,6 +19,8 @@ test('Prometheus-Metriken zählen Statusklassen und verwenden nur Routenmuster',
 
   assert.equal((await app.request('/metrics')).status, 200);
   assert.equal((await app.request('/health')).status, 200);
+  assert.equal((await app.request('/health/liveness')).status, 200);
+  assert.equal((await app.request('/health/readiness')).status, 200);
   assert.equal((await app.request('/veranstaltungen/13579?q=vertraulicher-wert')).status, 200);
   assert.equal((await app.request('/veranstaltungen/24680')).status, 200);
   assert.equal((await app.request('/nicht-registriert')).status, 404);

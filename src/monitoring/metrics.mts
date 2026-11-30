@@ -14,7 +14,12 @@ export function createMetrics() {
 
   const track = createMiddleware(async (c, next) => {
     const route = routePath(c, -1);
-    if (route === '/metrics' || route === '/health') {
+    if (
+      route === '/metrics' ||
+      route === '/health' ||
+      route === '/health/liveness' ||
+      route === '/health/readiness'
+    ) {
       await next();
       return;
     }
