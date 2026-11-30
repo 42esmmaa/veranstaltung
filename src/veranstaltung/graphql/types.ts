@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import type { veranstaltung } from '../../db/schema.js';
 import type { Suchparameter } from '../service/suchparameter.js';
-import { boundedInteger } from '../validation/common-validation.js';
-import type { OrtSchema } from '../validation/ort-validation.js';
-import type { TicketSchema } from '../validation/ticket-validation.js';
+import { boundedInteger } from '../validation/common-validation.mts';
+import type { OrtSchema } from '../validation/ort-validation.mts';
+import type { TicketSchema } from '../validation/ticket-validation.mts';
 import {
   SuchparameterSchema,
   type VeranstaltungSchema,
-} from '../validation/veranstaltung-validation.js';
+} from '../validation/veranstaltung-validation.mts';
 
 type VeranstaltungSelect = typeof veranstaltung.$inferSelect;
 

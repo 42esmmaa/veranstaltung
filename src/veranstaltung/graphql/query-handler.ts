@@ -7,7 +7,7 @@ import {
   findTicketById,
   findTicketsByVeranstaltungId,
 } from '../service/veranstaltung-service.js';
-import { SuchparameterSchema } from '../validation/veranstaltung-validation.js';
+import { SuchparameterSchema } from '../validation/veranstaltung-validation.mts';
 import { handleError } from './errors.js';
 import {
   type SuchParameterInput,

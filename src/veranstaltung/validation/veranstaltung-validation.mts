@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { kategorieEnum } from '../../db/schema.js';
-import { boundedInteger, date, price, text } from './common-validation.js';
+import { boundedInteger, date, price, text } from './common-validation.mts';
 
 export const VeranstaltungSchema = z.strictObject({
   titel: text(),

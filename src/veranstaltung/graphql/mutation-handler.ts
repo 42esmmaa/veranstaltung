@@ -10,10 +10,10 @@ import {
   updateOrt,
   updateTicket,
 } from '../service/veranstaltung-write-service.js';
-import { boundedInteger } from '../validation/common-validation.js';
-import { OrtSchema } from '../validation/ort-validation.js';
-import { TicketSchema } from '../validation/ticket-validation.js';
-import { VeranstaltungSchema } from '../validation/veranstaltung-validation.js';
+import { boundedInteger } from '../validation/common-validation.mts';
+import { OrtSchema } from '../validation/ort-validation.mts';
+import { TicketSchema } from '../validation/ticket-validation.mts';
+import { VeranstaltungSchema } from '../validation/veranstaltung-validation.mts';
 import { handleError } from './errors.js';
 import {
   type OrtInput,

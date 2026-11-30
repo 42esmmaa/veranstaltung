@@ -4,9 +4,9 @@ import type { db } from '../../db/client.js';
 import { ownerScope } from '../../db/ownership.js';
 import { ort, ticket, veranstaltung } from '../../db/schema.js';
 import { NotFoundError, StaleVersionError } from './errors.js';
-import type { OrtType } from '../validation/ort-validation.js';
-import type { TicketType } from '../validation/ticket-validation.js';
-import type { VeranstaltungType } from '../validation/veranstaltung-validation.js';
+import type { OrtType } from '../validation/ort-validation.mts';
+import type { TicketType } from '../validation/ticket-validation.mts';
+import type { VeranstaltungType } from '../validation/veranstaltung-validation.mts';
 
 export const insert = async (
   database: typeof db,

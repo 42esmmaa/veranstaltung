@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { text } from './common-validation.js';
+import { text } from './common-validation.mts';
 
 export const OrtSchema = z.strictObject({
   name: text(),

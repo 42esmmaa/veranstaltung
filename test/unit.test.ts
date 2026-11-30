@@ -8,9 +8,9 @@ import type { db } from '../src/db/client.js';
 import { eventQuery, readExpectedVersion } from '../src/veranstaltung/router/input.mts';
 import { createPage } from '../src/veranstaltung/router/page.mts';
 import { createPageable } from '../src/veranstaltung/service/pageable.mts';
-import { OrtSchema } from '../src/veranstaltung/validation/ort-validation.js';
-import { TicketSchema } from '../src/veranstaltung/validation/ticket-validation.js';
-import { VeranstaltungSchema } from '../src/veranstaltung/validation/veranstaltung-validation.js';
+import { OrtSchema } from '../src/veranstaltung/validation/ort-validation.mts';
+import { TicketSchema } from '../src/veranstaltung/validation/ticket-validation.mts';
+import { VeranstaltungSchema } from '../src/veranstaltung/validation/veranstaltung-validation.mts';
 import { createGraphqlApp } from '../src/veranstaltung/graphql/graphql-app.js';
 
 test('REST lehnt nicht autorisierte und ungültige Schreibanfragen vor dem DB-Zugriff ab', async () => {

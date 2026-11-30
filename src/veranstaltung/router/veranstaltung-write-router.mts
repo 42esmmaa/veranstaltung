@@ -11,9 +11,9 @@ import {
   updateOrt,
   updateTicket,
 } from '../service/veranstaltung-write-service.js';
-import { OrtSchema } from '../validation/ort-validation.js';
-import { TicketSchema } from '../validation/ticket-validation.js';
-import { VeranstaltungSchema } from '../validation/veranstaltung-validation.js';
+import { OrtSchema } from '../validation/ort-validation.mts';
+import { TicketSchema } from '../validation/ticket-validation.mts';
+import { VeranstaltungSchema } from '../validation/veranstaltung-validation.mts';
 import { createBaseUrl } from './create-base-url.mts';
 import {
   eventParams,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { boundedInteger, price, text } from './common-validation.js';
+import { boundedInteger, price, text } from './common-validation.mts';
 
 export const TicketSchema = z.strictObject({
   bezeichnung: text(),
