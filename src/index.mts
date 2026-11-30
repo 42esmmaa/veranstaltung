@@ -1,6 +1,6 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.mts';
-import { createAccessTokenVerifier } from './auth.js';
+import { createAccessTokenVerifier } from './security/roles-required.mts';
 import { db } from './config/db.mts';
 import { getLogger } from './logger/logger.mts';
 

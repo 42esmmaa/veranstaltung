@@ -1,5 +1,6 @@
 import { GraphQLError } from 'graphql';
-import { OrganizerRoleRequired, type AccessTokenVerifier } from '../../auth.js';
+import { OrganizerRoleRequired } from '../../security/errors.mts';
+import type { AccessTokenVerifier } from '../../security/roles-required.mts';
 
 export const rolesRequired = async (request: Request, verify?: AccessTokenVerifier) => {
   if (!verify) {

@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import type { Organizer } from '../../auth.js';
+import type { Organizer } from '../../security/roles-required.mts';
 import type { db } from '../../config/db.mts';
 import { ownerScope } from '../../db/ownership.mts';
 import { ort, ticket, veranstaltung } from '../../db/schema.mts';

@@ -1,7 +1,7 @@
 import { createSchema, createYoga, type Plugin } from 'graphql-yoga';
 import { Hono } from 'hono';
 import type { Logger } from 'pino';
-import type { AccessTokenVerifier } from '../../auth.js';
+import type { AccessTokenVerifier } from '../../security/roles-required.mts';
 import type { db } from '../../config/db.mts';
 import { getLogger, type LoggingVariables } from '../../logger/logger.mts';
 import {

@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, customFetch, decodeProtectedHeader, jwtVerify } from 'jose';
+import { OrganizerRoleRequired } from './errors.mts';
 
 type Algorithm = 'RS256' | 'PS256' | 'ES256';
 
@@ -16,8 +17,6 @@ export interface Organizer {
 }
 
 export type AccessTokenVerifier = (authorization: string | null) => Promise<Organizer>;
-
-export class OrganizerRoleRequired extends Error {}
 
 export function createAccessTokenVerifier(
   config: AccessTokenConfig,
