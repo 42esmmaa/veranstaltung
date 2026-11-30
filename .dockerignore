@@ -7,5 +7,7 @@
 !drizzle.config.ts
 !src/
 !src/**
+!scripts/
+!scripts/copy-resources.mts
 !drizzle/
 !drizzle/**

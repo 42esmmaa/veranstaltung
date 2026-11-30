@@ -1,0 +1,14 @@
+# Nicht vertrauliche Grundeinstellungen. Umgebungsvariablen haben Vorrang.
+[server]
+port = 3000
+metricsEnabled = false
+
+[log]
+level = "info"
+
+# DATABASE_URL ausschließlich in der lokalen .env oder Containerumgebung setzen.
+[db]
+
+# OIDC_ISSUER, OIDC_AUDIENCE und OIDC_JWKS_URL gemeinsam setzen.
+[keycloak]
+allowLoopbackHttp = false

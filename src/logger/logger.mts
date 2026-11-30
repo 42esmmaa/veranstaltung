@@ -1,6 +1,8 @@
 import { pino, type Logger } from 'pino';
+import { getConfig } from '../config/config.mts';
 
-const parentLogger = pino({ level: process.env['LOG_LEVEL'] ?? 'info' });
+const { log } = await getConfig();
+const parentLogger = pino({ level: log.level });
 
 export const getLogger = (context: string, kind = 'file') =>
   parentLogger.child({ [kind]: context });

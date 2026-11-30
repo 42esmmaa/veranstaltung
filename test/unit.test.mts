@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import { pino } from 'pino';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { createApp } from '../src/app.mts';
+import { ConfigSchema } from '../src/config/config.mts';
 import { OrganizerRoleRequired } from '../src/security/errors.mts';
 import { createAccessTokenVerifier } from '../src/security/roles-required.mts';
 import type { db } from '../src/config/db.mts';
@@ -13,6 +14,39 @@ import { OrtSchema } from '../src/veranstaltung/validation/ort-validation.mts';
 import { TicketSchema } from '../src/veranstaltung/validation/ticket-validation.mts';
 import { VeranstaltungSchema } from '../src/veranstaltung/validation/veranstaltung-validation.mts';
 import { createGraphqlApp } from '../src/veranstaltung/graphql/graphql-app.mts';
+
+test('Konfiguration validiert Port, Log-Level, boolesche Werte und vollständige OIDC-Daten', () => {
+  const defaults = { server: {}, db: {}, keycloak: {}, log: {} };
+  assert.deepEqual(ConfigSchema.parse(defaults), {
+    server: { port: 3000, metricsEnabled: false },
+    db: { url: '' },
+    keycloak: { issuer: '', audience: '', jwksUrl: '', allowLoopbackHttp: false },
+    log: { level: 'info' },
+  });
+  for (const port of [0, 65_536, 1.5, Number.NaN]) {
+    assert.equal(ConfigSchema.safeParse({ ...defaults, server: { port } }).success, false);
+  }
+  assert.equal(ConfigSchema.safeParse({ ...defaults, log: { level: 'unbekannt' } }).success, false);
+  assert.equal(
+    ConfigSchema.safeParse({ ...defaults, server: { metricsEnabled: 'false' } }).success,
+    false,
+  );
+  assert.equal(
+    ConfigSchema.safeParse({ ...defaults, keycloak: { issuer: 'https://issuer.example' } }).success,
+    false,
+  );
+  assert.equal(
+    ConfigSchema.safeParse({
+      ...defaults,
+      keycloak: {
+        issuer: 'https://issuer.example',
+        audience: 'veranstaltung',
+        jwksUrl: 'https://issuer.example/jwks',
+      },
+    }).success,
+    true,
+  );
+});
 
 test('REST lehnt nicht autorisierte und ungültige Schreibanfragen vor dem DB-Zugriff ab', async () => {
   const database = {} as typeof db;

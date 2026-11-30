@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.mts",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-resources.mts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
+    "c12": "4.0.0-rc.4",
     "dotenv": "18.0.9",
     "drizzle-orm": "1.0.0-rc.5",
     "graphql": "^17.1.0",
@@ -31,6 +32,7 @@
     "jose": "^6.2.18",
     "pg": "8.23.1",
     "pino": "10.4.0",
+    "smol-toml": "1.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

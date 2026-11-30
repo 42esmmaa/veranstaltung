@@ -104,6 +104,29 @@ HTTP-Konfiguration mit `127.0.0.1` ist für den Appstart mit `pnpm dev` vorgeseh
 Mit leeren OIDC-Variablen funktionieren öffentliche Lesezugriffe; Schreibzugriffe sind
 deaktiviert.
 
+## Zentrale Konfiguration
+
+Wie in der Dozentenvorlage lädt `src/config/config.mts` die Datei
+`src/config/config.toml` mit `c12` und validiert die Konfiguration mit Zod.
+Die Abschnitte `server`, `log`, `db` und `keycloak` bündeln die Laufzeitwerte.
+Die TOML-Datei enthält nur nicht vertrauliche Grundeinstellungen.
+
+Bestehende Umgebungsvariablen haben Vorrang vor TOML-Werten. Die lokale `.env`
+wird wie in der Vorlage geladen; bereits gesetzte Prozessvariablen bleiben erhalten.
+`DATABASE_URL` und die OIDC-Einstellungen werden weiterhin über `.env` oder die
+Containerumgebung gesetzt. Zugangsdaten gehören nicht in die versionierte TOML-Datei.
+
+`PORT` muss zwischen 1 und 65535 liegen. `METRICS_ENABLED` und
+`OIDC_ALLOW_LOOPBACK_HTTP` akzeptieren ausschließlich `true` oder `false`.
+`LOG_LEVEL` erlaubt `fatal`, `error`, `warn`, `info`, `debug`, `trace` und `silent`.
+Die drei OIDC-Werte müssen gemeinsam gesetzt oder gemeinsam leer sein.
+Ungültige Einstellungen führen beim Start zu einem Fehler.
+
+`pnpm build` kopiert mit `scripts/copy-resources.mts` die TOML-Datei nach
+`dist/config/config.toml`. Das entspricht dem Ressourcenkopieren der Vorlage und
+funktioniert auch im Docker-Build. Nach Änderungen an TOML die Anwendung neu starten;
+für `pnpm start` vorher erneut bauen.
+
 ## Health-Endpunkte
 
 Wie in der Dozentenvorlage liegt der Health-Router unter `src/admin/health-router.mts`.

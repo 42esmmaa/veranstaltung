@@ -13,6 +13,7 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY --chown=node:node tsconfig.json tsconfig.build.json ./
 COPY --chown=node:node src ./src
+COPY --chown=node:node scripts/copy-resources.mts ./scripts/copy-resources.mts
 RUN pnpm build
 
 FROM base AS dependencies
