@@ -132,7 +132,7 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/graphql' `
   -ContentType 'application/json' -Body $body
 ----
 
-Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.ts[GraphQL-Schema] enthält alle Operationen, Felder und Eingabetypen. Weitere API-Beispiele stehen im {repo}/blob/HEAD/README.md#rest-api[README].
+Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.mts[GraphQL-Schema] enthält alle Operationen, Felder und Eingabetypen. Weitere API-Beispiele stehen im {repo}/blob/HEAD/README.md#rest-api[README].
 
 == Tests und Qualitätssicherung
 

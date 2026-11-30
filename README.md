@@ -596,7 +596,7 @@ Veranstaltungen beschränkt. Fehler werden im GraphQL-Feld `errors` zurückgegeb
 oder fehlenden beziehungsweise fremden Veranstaltungen.
 
 Das vollständige GraphQL-Schema steht in
-[`src/veranstaltung/graphql/schema.ts`](src/veranstaltung/graphql/schema.ts).
+[`src/veranstaltung/graphql/schema.mts`](src/veranstaltung/graphql/schema.mts).
 Orte und Tickets können ebenfalls mit Veranstalterrolle bearbeitet werden:
 
 | Mutation | Verhalten |

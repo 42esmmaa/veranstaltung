@@ -14,7 +14,7 @@ import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { createMetrics } from './monitoring/metrics.mts';
 import { createProblemDetails } from './problem-details.mts';
-import { createGraphqlApp } from './veranstaltung/graphql/graphql-app.js';
+import { createGraphqlApp } from './veranstaltung/graphql/graphql-app.mts';
 import { ValidationError } from './veranstaltung/router/input.mts';
 import { createRouter as createVeranstaltungRouter } from './veranstaltung/router/veranstaltung-router.mts';
 import { createRouter as createVeranstaltungWriteRouter } from './veranstaltung/router/veranstaltung-write-router.mts';

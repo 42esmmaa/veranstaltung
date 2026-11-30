@@ -11,7 +11,7 @@ import { createPageable } from '../src/veranstaltung/service/pageable.mts';
 import { OrtSchema } from '../src/veranstaltung/validation/ort-validation.mts';
 import { TicketSchema } from '../src/veranstaltung/validation/ticket-validation.mts';
 import { VeranstaltungSchema } from '../src/veranstaltung/validation/veranstaltung-validation.mts';
-import { createGraphqlApp } from '../src/veranstaltung/graphql/graphql-app.js';
+import { createGraphqlApp } from '../src/veranstaltung/graphql/graphql-app.mts';
 
 test('REST lehnt nicht autorisierte und ungültige Schreibanfragen vor dem DB-Zugriff ab', async () => {
   const database = {} as typeof db;

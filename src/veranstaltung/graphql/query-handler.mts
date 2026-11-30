@@ -8,13 +8,13 @@ import {
   findTicketsByVeranstaltungId,
 } from '../service/veranstaltung-service.mts';
 import { SuchparameterSchema } from '../validation/veranstaltung-validation.mts';
-import { handleError } from './errors.js';
+import { handleError } from './errors.mts';
 import {
   type SuchParameterInput,
   toNumber,
   toSuchparameter,
   toVeranstaltungType,
-} from './types.js';
+} from './types.mts';
 
 const pageableSchema = SuchparameterSchema.pick({ limit: true, offset: true });
 

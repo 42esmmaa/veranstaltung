@@ -14,14 +14,14 @@ import { boundedInteger } from '../validation/common-validation.mts';
 import { OrtSchema } from '../validation/ort-validation.mts';
 import { TicketSchema } from '../validation/ticket-validation.mts';
 import { VeranstaltungSchema } from '../validation/veranstaltung-validation.mts';
-import { handleError } from './errors.js';
+import { handleError } from './errors.mts';
 import {
   type OrtInput,
   type TicketInput,
   type VeranstaltungInput,
   toNumber,
   toVeranstaltungType,
-} from './types.js';
+} from './types.mts';
 
 const versionSchema = boundedInteger(0);
 

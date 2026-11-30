@@ -13,23 +13,23 @@ import {
   updateHandler,
   updateOrtHandler,
   updateTicketHandler,
-} from './mutation-handler.js';
-import { rolesRequired } from './roles-required.js';
+} from './mutation-handler.mts';
+import { rolesRequired } from './roles-required.mts';
 import {
   ortHandler,
   ticketHandler,
   ticketsHandler,
   veranstaltungenHandler,
   veranstaltungHandler,
-} from './query-handler.js';
-import { typeDefs } from './schema.js';
+} from './query-handler.mts';
+import { typeDefs } from './schema.mts';
 import type {
   OrtInput,
   SuchParameterInput,
   TicketInput,
   Veranstaltung,
   VeranstaltungInput,
-} from './types.js';
+} from './types.mts';
 
 type GraphqlContext = { request: Request; requestLogger: Logger };
 
