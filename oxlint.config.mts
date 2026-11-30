@@ -29,7 +29,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['test/**/*.test.ts'],
+      files: ['test/**/*.test.mts'],
       plugins: ['vitest', 'import'],
       rules: {
         'vitest/consistent-test-it': ['error', { withinDescribe: 'test' }],

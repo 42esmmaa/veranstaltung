@@ -26,6 +26,7 @@
     "src/**/*.ts",
     "src/**/*.mts",
     "test/**/*.ts",
+    "test/**/*.mts",
     "scripts/**/*.mts",
     "drizzle.config.ts"
   ]

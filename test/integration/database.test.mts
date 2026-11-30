@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { createApp } from '../src/app.mts';
-import { db } from '../src/config/db.mts';
-import { ownerScope } from '../src/db/ownership.mts';
-import { ort, ticket, veranstaltung } from '../src/db/schema.mts';
+import { createApp } from '../../src/app.mts';
+import { db } from '../../src/config/db.mts';
+import { ownerScope } from '../../src/db/ownership.mts';
+import { ort, ticket, veranstaltung } from '../../src/db/schema.mts';
 
 async function testRest() {
   const app = createApp(db, async (authorization) => {
