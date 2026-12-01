@@ -269,10 +269,11 @@ Fehler den Ablauf korrigieren und neu starten. Der CLI-Lauf stoppt beim ersten F
 Bei einem abgebrochenen Ablauf können die angelegten Testdatensätze zurückbleiben.
 Ein abgelaufenes Token muss durch eine neue Anmeldung ersetzt werden.
 
-Geprüft wurde die vollständige Collection mit dem Bruno-CLI-Runner, einem laufenden
-HTTP-Appserver und frischer PostgreSQL-Datenbank. Dabei wurde der Test-Verifier aus
-dem Muster der Integrationstests verwendet. Der echte Keycloak-Gerätefluss wurde
-separat wie unten dokumentiert getestet; die Bruno-Oberfläche wurde nicht geöffnet.
+Am 01.12.2026 wurde die vollständige Collection nach dem Vorlagenabgleich mit dem
+Bruno-CLI-Runner, einem laufenden HTTP-Appserver und frischer PostgreSQL-Datenbank
+erneut geprüft. Alle 23 Requests bestanden mit einem echten Keycloak-Access-Token
+aus dem Gerätefluss. Die API verifizierte das Token über den JWKS-Endpunkt des
+isolierten Keycloak-Servers. Die Bruno-Oberfläche wurde nicht geöffnet.
 
 ## Lasttest mit Grafana k6
 
@@ -318,16 +319,17 @@ löscht sie wieder. Der Schreibzyklus verwendet pro Iteration eine weitere eigen
 Veranstaltung und löscht sie im `finally`-Block. Bei einem harten Prozessabbruch oder
 abgelaufenen Token können Testdatensätze zurückbleiben.
 
-Lokaler Probelauf am 27.11.2026 mit k6 2.3.0, Node.js 26.13.0 und PostgreSQL 17 im
-temporären Container; der HTTP-Appserver lief nativ auf Windows. Die Anmeldung wurde
-für diese Messung durch den Test-Verifier ersetzt. Keycloak-Verifikation und Tokenabruf
-sind deshalb nicht Teil dieser Latenzmessung; der echte Login wurde separat geprüft.
+Lokaler Abschlusslauf am 01.12.2026 mit k6 2.3.0, Node.js 26.13.0, PostgreSQL 17 und
+Keycloak 26.8.2 in temporären Containern; der übersetzte HTTP-Appserver lief nativ auf
+Windows. Verwendet wurde ein echtes Keycloak-Access-Token aus dem Gerätefluss.
+Die API prüfte Signatur, Claims und Rolle mit dem regulären Verifier und dessen
+JWKS-Cache. Der Tokenabruf erfolgte vor dem Lasttest und ist nicht Teil der Latenzmessung.
 
 | Messwert | Ergebnis | Ziel |
 |---|---:|---:|
 | HTTP-Aufrufe | 390 | – |
-| HTTP-Anfragedauer p95 | 22,62 ms | unter 500 ms |
-| HTTP-Anfragedauer durchschnittlich | 7,47 ms | – |
+| HTTP-Anfragedauer p95 | 9,38 ms | unter 500 ms |
+| HTTP-Anfragedauer durchschnittlich | 6,05 ms | – |
 | HTTP-Fehlerrate | 0 % | unter 1 % |
 | Fachliche Checks | 729 von 729 erfolgreich | 100 % |
 
@@ -725,8 +727,9 @@ Herkunft unter `127.0.0.1` beschränkt. Für GraphQL gilt
 dieselbe Regel: Lesen ist öffentlich, Mutationen erfordern Veranstalterrolle
 und bei bestehenden Ressourcen die Eigentümerschaft.
 
-Am 27.11.2026 wurde zusätzlich ein isolierter Live-Test mit Keycloak 26.8.2,
-frischer PostgreSQL-Datenbank und einem laufenden HTTP-Appserver durchgeführt.
+Am 01.12.2026 wurde nach den Struktur- und Konfigurationsänderungen erneut ein
+isolierter Live-Test mit Keycloak 26.8.2, frischer PostgreSQL-Datenbank und dem
+übersetzten HTTP-Appserver durchgeführt.
 Drei temporäre Nutzer meldeten sich über den Gerätefluss an; die API prüfte die
 von Keycloak ausgestellten Tokens über dessen JWKS-Endpunkt. Geprüft wurden:
 
@@ -740,3 +743,8 @@ von Keycloak ausgestellten Tokens über dessen JWKS-Endpunkt. Geprüft wurden:
 
 Dieser separate Live-Test ergänzt `pnpm test` und `pnpm test:db`; deren Aufrufe
 starten keinen Keycloak und führen keine echte Anmeldung aus.
+Anschließend bestanden auch die vollständige Bruno-Collection und der k6-Lasttest
+gegen dieselbe API mit einem echten Veranstalter-Token. Am Ende waren keine
+Testveranstaltungen mehr vorhanden. Die beiden Testcontainer, die temporären
+Nutzer und die erzeugten Zugangsdaten wurden entfernt; bestehende Teamdaten,
+Nutzer und Volumes blieben erhalten.
