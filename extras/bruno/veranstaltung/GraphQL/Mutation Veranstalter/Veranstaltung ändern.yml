@@ -1,0 +1,38 @@
+info:
+  name: Veranstaltung ändern
+  type: graphql
+  seq: 4
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    query: 'mutation { update(id: "{{graphqlId}}", version: {{graphqlVersion}}, input: { titel: "Bruno GraphQL aktualisiert", datum: "2027-02-01T19:00:00+01:00", kategorie: KONZERT, preis: "12.50", schlagwoerter: ["bruno"] }) { id titel version } }'
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (!res.getBody().errors) bru.setVar('graphqlVersion', res.getBody().data.update.version);
+    - type: tests
+      code: |-
+        test('Veranstaltung-aendern', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().errors).to.equal(undefined);
+          expect(res.getBody().data.update.version).to.equal(1);
+          expect(res.getBody().data.update.titel).to.equal('Bruno GraphQL aktualisiert');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

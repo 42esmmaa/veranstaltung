@@ -6,7 +6,7 @@ Hono-Appserver mit TypeScript, Drizzle ORM und PostgreSQL. Der fachliche Aufbau 
 
 | Ordner | Inhalt |
 |---|---|
-| `extras/bruno/veranstaltung` | Bruno-Collection mit öffentlichem Bereich, REST und GraphQL |
+| `extras/bruno/veranstaltung` | YAML-Collection mit Admin, Keycloak, REST und GraphQL |
 | `extras/doc` | AsciiDoc-Projekthandbuch und PlantUML-Quelldateien mit `.plantuml` |
 | `extras/compose/backend` | Gemeinsamer Einstieg für PostgreSQL und Keycloak wie in der Vorlage |
 | `extras/compose/veranstaltung` | Compose-Dienste für Appserver und Migrationen, entsprechend `extras/compose/buch` |
@@ -282,7 +282,7 @@ pnpm test:bruno
 Remove-Item Env:BRUNO_ACCESS_TOKEN
 ```
 
-Die Umgebung `local` verwendet `http://127.0.0.1:3000`. Eine andere Adresse kann
+Die Umgebung `veranstaltung` verwendet `http://127.0.0.1:3000`. Eine andere Adresse kann
 beim CLI-Aufruf mitgegeben werden:
 
 ```powershell
@@ -290,28 +290,55 @@ pnpm test:bruno --env-var baseUrl=http://127.0.0.1:3001
 ```
 
 Für die Bruno-Oberfläche **Open Collection** wählen, den Ordner `extras/bruno/veranstaltung`
-öffnen und die Umgebung `local` auswählen. Die Adresse steht in
-`environments/local.bru`. Für das Token die leere Vorlage
+öffnen und die Umgebung `veranstaltung` auswählen. Die Collection verwendet wie die
+aktuelle Vorlage `opencollection.yml`, `folder.yml` und YAML-Requests. Die Adresse steht in
+`environments/veranstaltung.yml`. Für das Token die leere Vorlage
 `extras/bruno/veranstaltung/.env.example` nach `extras/bruno/veranstaltung/.env` kopieren und dort lokal
 `BRUNO_ACCESS_TOKEN` setzen. Diese `.env` wird von Git ignoriert.
 Die Verwendung von Prozessvariablen entspricht der
 [Bruno-Dokumentation](https://docs.usebruno.com/variables/process-env).
 
-Die 23 Requests werden in der Reihenfolge `01-public`, `02-rest`, `03-graphql`
-ausgeführt. Sie prüfen öffentliche Abfragen, fehlende Anmeldung, REST- und GraphQL-CRUD,
-Orte und Tickets, Validierungsfehler sowie ETags und Versionskonflikte. IDs und Versionen
-werden ausschließlich als temporäre Laufzeitvariablen aus den Antworten übernommen.
-Beide CRUD-Abläufe legen eine eigene Veranstaltung an und löschen sie am Ende wieder.
-Beim manuellen Ausführen zuerst den jeweiligen Anlege-Request ausführen; nach einem
-Fehler den Ablauf korrigieren und neu starten. Der CLI-Lauf stoppt beim ersten Fehler.
-Bei einem abgebrochenen Ablauf können die angelegten Testdatensätze zurückbleiben.
-Ein abgelaufenes Token muss durch eine neue Anmeldung ersetzt werden.
+Die Ordner entsprechen den passenden Bereichen der Vorlage:
 
-Am 01.12.2026 wurde die vollständige Collection nach dem Vorlagenabgleich mit dem
+- `Admin/Health` und `Admin/Prometheus`: Health, Liveness, Readiness und HTTP-Metriken.
+- `Keycloak`: OIDC-Konfiguration, Geräteanmeldung, Tokenabruf und Refresh.
+- `REST`: Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
+  Ort und Tickets sowie Löschen.
+- `GraphQL/Query` und `GraphQL/Mutation Veranstalter`: öffentliche Suche und
+  CRUD-Ablauf mit Veranstalterrolle.
+
+`pnpm test:bruno` führt die 26 Requests unter `Admin`, `REST` und `GraphQL` aus.
+Die Reihenfolge der REST-Unterordner erhält den vollständigen Lebenszyklus einer
+eigenen Veranstaltung. Für den Admin-Metrikrequest muss `METRICS_ENABLED=true` sein.
+Die vier Keycloak-Requests werden einzeln ausgeführt: Nach **Geräteanmeldung starten**
+die `verification_uri_complete` aus der Antwort im Browser öffnen und anmelden.
+Erst danach **Access Token abrufen** senden. Bei `authorization_pending` mindestens
+das in der ersten Antwort genannte `interval` abwarten. **Refresh Access Token**
+verwendet das zuvor gelesene Refresh-Token. Die Requests speichern Tokens nur in
+temporären Laufzeitvariablen und schreiben sie nicht ins Repository oder in Logs.
+Nach dem Tokenabruf lassen sich `REST` und `GraphQL` im selben Bruno-Fenster ausführen.
+
+Die bestehenden 23 Prüfungen für öffentliche Abfragen, fehlende Anmeldung, CRUD,
+Orte und Tickets, Validierungsfehler sowie ETags und Versionskonflikte sind erhalten.
+IDs und Versionen werden ausschließlich als temporäre Laufzeitvariablen übernommen.
+Beim manuellen Ausführen zuerst den Anlege-Request senden und die Unterordner in
+ihrer Reihenfolge ausführen. Beide CRUD-Abläufe räumen ihre eigenen Veranstaltungen
+am Ende auf. Der CLI-Lauf stoppt beim ersten Fehler; bei einem Abbruch können
+Testdatensätze zurückbleiben. Ein abgelaufenes Token erfordert eine neue Anmeldung.
+
+Am 01.12.2026 wurde die damalige Collection mit 23 Requests nach dem Vorlagenabgleich mit dem
 Bruno-CLI-Runner, einem laufenden HTTP-Appserver und frischer PostgreSQL-Datenbank
 erneut geprüft. Alle 23 Requests bestanden mit einem echten Keycloak-Access-Token
 aus dem Gerätefluss. Die API verifizierte das Token über den JWKS-Endpunkt des
 isolierten Keycloak-Servers. Die Bruno-Oberfläche wurde nicht geöffnet.
+
+Nach der Umstellung auf das YAML-Format wurden alle 26 API-Requests erneut mit
+frischer PostgreSQL-Datenbank und einem Test-Verifier geprüft. Die vier
+Keycloak-Requests wurden separat gegen einen simulierten OIDC-Anbieter geprüft,
+einschließlich der Übernahme von Gerätecode, Access-Token und Refresh-Token zwischen
+den Requests. Das ist eine Prüfung der Collection und ersetzt die oben beschriebene
+Browserbestätigung beim echten Gerätefluss nicht. Nach dem Lauf waren keine
+Testveranstaltungen mehr vorhanden; Testcontainer und Testvolume wurden entfernt.
 
 ## Lasttest mit Grafana k6
 

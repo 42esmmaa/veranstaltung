@@ -1,0 +1,35 @@
+info:
+  name: Veranstaltung löschen
+  type: graphql
+  seq: 6
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    query: 'mutation { delete(id: "{{graphqlId}}") { success } }'
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Veranstaltung-loeschen', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().errors).to.equal(undefined);
+          expect(res.getBody().data.delete.success).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

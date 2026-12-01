@@ -1,0 +1,43 @@
+info:
+  name: Ticket anlegen
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{restUrl}}/{{restId}}/tickets"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "bezeichnung": "Standard",
+        "preis": "12.50",
+        "kontingent": 25,
+        "aktiv": true
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.getStatus() === 201) bru.setVar('ticketId', res.getHeader('location').split('/').pop());
+    - type: tests
+      code: |-
+        test('Ticket-anlegen', function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getHeader('location')).to.match(/\/tickets\/\d+$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

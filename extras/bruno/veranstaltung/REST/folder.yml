@@ -1,0 +1,9 @@
+info:
+  name: REST
+  type: folder
+  seq: 4
+request:
+  auth: inherit
+  variables:
+    - name: restUrl
+      value: "{{baseUrl}}/veranstaltungen"

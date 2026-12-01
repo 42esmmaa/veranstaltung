@@ -1,0 +1,33 @@
+opencollection: 1.0.0
+info:
+  name: veranstaltung
+request:
+  variables:
+    - name: baseUrl
+      value: http://127.0.0.1:3000
+    - name: keycloakUrl
+      value: http://127.0.0.1:8080
+    - name: realm
+      value: veranstaltung
+    - name: clientId
+      value: veranstaltungs-cli
+    - name: realmUrl
+      value: "{{keycloakUrl}}/realms/{{realm}}"
+    - name: oidcUrl
+      value: "{{realmUrl}}/protocol/openid-connect"
+    - name: oidcTokenUrl
+      value: "{{oidcUrl}}/token"
+    - name: restUrl
+      value: "{{baseUrl}}/veranstaltungen"
+    - name: graphqlUrl
+      value: "{{baseUrl}}/graphql"
+    - name: healthUrl
+      value: "{{baseUrl}}/health"
+    - name: prometheusUrl
+      value: "{{baseUrl}}/metrics"
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

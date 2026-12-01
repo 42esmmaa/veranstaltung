@@ -1,0 +1,32 @@
+info:
+  name: Geräteanmeldung starten
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{oidcUrl}}/auth/device"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: "{{clientId}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.getStatus() === 200) { bru.setVar('deviceCode', res.getBody().device_code); bru.setVar('deviceInterval', res.getBody().interval); bru.setVar('accessToken', ''); bru.setVar('refreshToken', ''); }
+    - type: tests
+      code: test('Geräteanmeldung', function () { expect(res.getStatus()).to.equal(200); expect(res.getBody().verification_uri_complete).to.be.a('string'); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Die verification_uri_complete aus der Antwort im Browser öffnen und als Veranstalter anmelden. Danach Access Token abrufen ausführen.

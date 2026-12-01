@@ -1,0 +1,31 @@
+info:
+  name: Mutation ohne Token
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    query: 'mutation { delete(id: "0") { success } }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('GraphQL-ohne-Token', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().errors[0].extensions.code).to.equal('UNAUTHENTICATED');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

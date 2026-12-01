@@ -1,0 +1,41 @@
+info:
+  name: Ort anlegen
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{restUrl}}/{{restId}}/ort"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Stadthalle",
+        "strasse": "Markt 1",
+        "plz": "12345",
+        "stadt": "Beispielstadt"
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Ort-anlegen', function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.getHeader('location')).to.contain('/ort');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

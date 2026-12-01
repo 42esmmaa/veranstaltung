@@ -1,0 +1,29 @@
+info:
+  name: Veranstaltungen suchen
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{restUrl}}?kategorie=KONZERT&schlagwort=bruno&page=1&size=5"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Veranstaltungen-suchen', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().content).to.be.an('array');
+          expect(res.getBody().page.number).to.equal(0);
+          expect(res.getBody().page.size).to.equal(5);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

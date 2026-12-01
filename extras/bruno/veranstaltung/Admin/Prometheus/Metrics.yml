@@ -1,0 +1,23 @@
+info:
+  name: Metrics
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{prometheusUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: tests
+      code: test('Metriken', function () { expect(res.getStatus()).to.equal(200); expect(res.getHeader('content-type')).to.match(/^text\/plain/); expect(res.getBody()).to.include('veranstaltung_http_requests_total'); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

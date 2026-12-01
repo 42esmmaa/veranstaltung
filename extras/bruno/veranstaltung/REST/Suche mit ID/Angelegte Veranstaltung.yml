@@ -1,0 +1,30 @@
+info:
+  name: Angelegte Veranstaltung
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{restUrl}}/{{restId}}"
+  headers:
+    - name: Accept
+      value: application/json
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.getStatus() === 200) bru.setVar('restEtag', res.getHeader('etag'));
+    - type: tests
+      code: |-
+        test('Veranstaltung-lesen', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(String(res.getBody().id)).to.equal(bru.getVar('restId'));
+          expect(res.getBody().titel).to.equal('Bruno Jazzabend');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

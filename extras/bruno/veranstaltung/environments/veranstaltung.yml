@@ -1,0 +1,6 @@
+name: veranstaltung
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:3000
+  - name: accessToken
+    value: "{{process.env.BRUNO_ACCESS_TOKEN}}"

@@ -1,0 +1,29 @@
+info:
+  name: Unveränderte Veranstaltung
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{restUrl}}/{{restId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: If-None-Match
+      value: "{{restEtag}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Cache-ETag', function () {
+          expect(res.getStatus()).to.equal(304);
+          expect(res.getHeader('etag')).to.equal(bru.getVar('restEtag'));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

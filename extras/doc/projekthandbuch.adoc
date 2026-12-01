@@ -146,7 +146,7 @@ Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.mts[GraphQL-Schema] enthä
 |`pnpm fmt:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build` |Formatierung, statische Analyse, Typen und Übersetzung. Diese Befehle brauchen keine laufenden Dienste.
 |`pnpm test` |Vitest prüft unter anderem Validierung, Authentifizierung, Fehlerfälle und Logging ohne laufende Dienste.
 |`pnpm test:db` |Integrationstests mit PostgreSQL für REST, GraphQL, Relationen und Eigentümerschaft. `DATABASE_URL` in der Shell auf eine separate Testdatenbank setzen und vorher `pnpm db:migrate` ausführen.
-|`pnpm test:bruno` |HTTP-Collection mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen.
+|`pnpm test:bruno` |26 YAML-Requests unter `Admin`, `REST` und `GraphQL` mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen. Für die Metriken `METRICS_ENABLED=true` setzen. Die manuellen Gerätefluss-Requests unter `Keycloak` werden separat ausgeführt.
 |`pnpm k6` |Lasttest gegen eine lokale API mit separater Testdatenbank. k6 installieren und `K6_BASE_URL` sowie `K6_ACCESS_TOKEN` setzen.
 |`pnpm dependency-check` |OWASP-Bericht für Abhängigkeiten. Docker und Netzwerkzugang werden benötigt.
 |===
@@ -171,7 +171,7 @@ $url = [string]$created.Headers.Location
 $event = Invoke-RestMethod -Uri $url
 $event
 ----
-. Dieselbe Veranstaltung über GraphQL lesen. Für die bedingten REST-Anfragen in Bruno den Ordner `02-rest` in Reihenfolge ausführen und die Antworten der Requests `03-Cache-ETag` (`304`) und `05-Veraltete-Version` (`412`) zeigen.
+. Dieselbe Veranstaltung über GraphQL lesen. In Bruno die YAML-Collection `extras/bruno/veranstaltung` mit der Umgebung `veranstaltung` öffnen. Die Unterordner von `REST` in Reihenfolge ausführen und die Antworten von `Suche mit ID/Unveränderte Veranstaltung` (`304`) sowie `Ändern/Veraltete Version` (`412`) zeigen.
 +
 [source,powershell]
 ----
