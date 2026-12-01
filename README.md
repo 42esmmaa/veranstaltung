@@ -2,11 +2,29 @@
 
 Hono-Appserver mit TypeScript, Drizzle ORM und PostgreSQL. Der fachliche Aufbau ist im GitHub-Projektplan in einzelne Issues gegliedert.
 
+## Zusatzdateien wie in der Dozentenvorlage
+
+| Ordner | Inhalt |
+|---|---|
+| `extras/bruno/veranstaltung` | Bruno-Collection mit öffentlichem Bereich, REST und GraphQL |
+| `extras/doc` | AsciiDoc-Projekthandbuch und PlantUML-Quelldateien mit `.plantuml` |
+| `extras/compose/backend` | Compose-Dienste für Appserver und Migrationen |
+| `extras/compose/postgres` | PostgreSQL-Dienst und Datenvolume |
+| `extras/compose/keycloak` | Keycloak-Dienst und Realm-Import |
+| `extras/compose/prometheus-grafana` | Monitoring-Dienste, Prometheus-Konfiguration und Grafana-Provisionierung |
+
+Alle `docker compose`-Befehle in dieser Anleitung werden im Projektstamm ausgeführt.
+Die dortige `compose.yml` bindet die vier Compose-Dateien unter `extras/compose`
+über [Compose `include`](https://docs.docker.com/reference/compose-file/include/) ein.
+Ihre Pfade werden mit `project_directory: .` auf den Projektstamm bezogen. Damit bleiben
+die bisherige `.env`, Dienstnamen, Profile und Volume-Namen erhalten. Die Teil-Dateien
+sind für den gemeinsamen Aufruf über diese Einstiegsdatei vorgesehen.
+
 ## Projekthandbuch
 
-Das [Projekthandbuch](docs/projekthandbuch.adoc) beschreibt Architektur, Datenmodell,
+Das [Projekthandbuch](extras/doc/projekthandbuch.adoc) beschreibt Architektur, Datenmodell,
 Einrichtung, API, Anmeldung, Tests und den Ablauf der Vorführung. Die drei
-PlantUML-Quelldateien liegen in [`docs/diagramme`](docs/diagramme/).
+PlantUML-Quelldateien liegen in [`extras/doc`](extras/doc/).
 
 Für den HTML-Build werden zusätzlich Java, [Graphviz](https://graphviz.org/download/)
 mit `dot` im `PATH`, die [PlantUML-JAR](https://plantuml.com/download) und
@@ -229,8 +247,8 @@ fehl, schlägt der CI-Job fehl; auch Oxlint und die Oxfmt-Formatprüfung sind Pf
 
 ## Bruno
 
-Die Collection liegt unter `test/bruno`. Die lokale Dozentenvorlage enthält keine
-Bruno-Dateien; die Requests verwenden deshalb die vorhandenen API-Verträge und
+Die Collection liegt wie `extras/bruno/buch` in der Dozentenvorlage unter
+`extras/bruno/veranstaltung`. Die Requests verwenden die API-Verträge und
 Testdaten unseres Projekts. Die Bruno-CLI 4.4.0 ist als Entwicklungsabhängigkeit
 festgelegt und wird mit `pnpm install --frozen-lockfile` installiert.
 
@@ -251,10 +269,10 @@ beim CLI-Aufruf mitgegeben werden:
 pnpm test:bruno --env-var baseUrl=http://127.0.0.1:3001
 ```
 
-Für die Bruno-Oberfläche **Open Collection** wählen, den Ordner `test/bruno`
+Für die Bruno-Oberfläche **Open Collection** wählen, den Ordner `extras/bruno/veranstaltung`
 öffnen und die Umgebung `local` auswählen. Die Adresse steht in
 `environments/local.bru`. Für das Token die leere Vorlage
-`test/bruno/.env.example` nach `test/bruno/.env` kopieren und dort lokal
+`extras/bruno/veranstaltung/.env.example` nach `extras/bruno/veranstaltung/.env` kopieren und dort lokal
 `BRUNO_ACCESS_TOKEN` setzen. Diese `.env` wird von Git ignoriert.
 Die Verwendung von Prozessvariablen entspricht der
 [Bruno-Dokumentation](https://docs.usebruno.com/variables/process-env).
@@ -378,7 +396,7 @@ docker compose --profile monitoring down
 ```
 
 Prometheus-Daten und Grafana-Einstellungen bleiben in ihren benannten Volumes
-erhalten. Datenquelle und Dashboard werden aus `monitoring/` provisioniert.
+erhalten. Datenquelle und Dashboard werden aus `extras/compose/prometheus-grafana/` provisioniert.
 
 ## Pino-Logging
 

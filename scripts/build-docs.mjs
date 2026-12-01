@@ -24,7 +24,7 @@ const diagrams = resolve(output, 'diagramme');
 mkdirSync(diagrams, { recursive: true });
 
 for (const name of ['systemuebersicht', 'komponenten', 'datenmodell']) {
-  const source = readFileSync(resolve(root, 'docs/diagramme', `${name}.puml`));
+  const source = readFileSync(resolve(root, 'extras/doc', `${name}.plantuml`));
   const rendered = spawnSync(
     'java',
     ['-jar', resolve(plantumlJar), '-charset', 'UTF-8', '-tsvg', '-pipe'],
@@ -44,6 +44,6 @@ for (const name of ['systemuebersicht', 'komponenten', 'datenmodell']) {
 }
 
 const html = resolve(output, 'projekthandbuch.html');
-const handbook = readFileSync(resolve(root, 'docs/projekthandbuch.adoc'), 'utf8');
+const handbook = readFileSync(resolve(root, 'extras/doc/projekthandbuch.adoc'), 'utf8');
 writeFileSync(html, await convert(handbook, { safe: 'secure', standalone: true }));
 console.log(html);

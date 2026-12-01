@@ -12,5 +12,10 @@ export default defineConfig({
       },
     },
   ],
-  ignorePatterns: ['*.md', 'drizzle/**', 'keycloak/**', 'pnpm-lock.yaml'],
+  ignorePatterns: [
+    '*.md',
+    'drizzle/**',
+    'extras/compose/keycloak/veranstaltung-realm.json',
+    'pnpm-lock.yaml',
+  ],
 });

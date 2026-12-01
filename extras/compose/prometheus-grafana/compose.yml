@@ -1,0 +1,41 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    profiles: [monitoring]
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./extras/compose/prometheus-grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - veranstaltung_prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  grafana:
+    image: grafana/grafana:13.2.5
+    profiles: [monitoring]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./extras/compose/prometheus-grafana/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./extras/compose/prometheus-grafana/grafana/dashboards:/etc/grafana/dashboards:ro
+      - veranstaltung_grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  veranstaltung_prometheus_data:
+  veranstaltung_grafana_data:
