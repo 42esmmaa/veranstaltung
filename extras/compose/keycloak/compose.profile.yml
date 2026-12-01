@@ -1,0 +1,4 @@
+# Nur der Einstieg im Projektstamm verwendet das optionale OIDC-Profil.
+services:
+  keycloak:
+    profiles: [oidc]

@@ -1,32 +1,9 @@
-services:
-  app:
-    profiles: [app, monitoring]
-    build:
-      context: .
-      target: final
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    environment:
-      DATABASE_URL: ${DOCKER_DATABASE_URL:-}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      METRICS_ENABLED: ${METRICS_ENABLED:-true}
-      OIDC_ISSUER: ${OIDC_ISSUER:-}
-      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
-      OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
-      OIDC_ALLOW_LOOPBACK_HTTP: ${OIDC_ALLOW_LOOPBACK_HTTP:-false}
-    ports:
-      - "127.0.0.1:${PORT:-3000}:3000"
-    cap_drop: [ALL]
+# Aufruf in diesem Ordner: docker compose up
+# Die lokale .env wird gemeinsam aus dem Projektstamm verwendet.
+name: veranstaltung
 
-  migrate:
-    profiles: [app, monitoring]
-    build:
-      context: .
-      target: migration
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: ${DOCKER_DATABASE_URL:-}
-    restart: "no"
+include:
+  - path: ../postgres/compose.yml
+    env_file: ../../../.env
+  - path: ../keycloak/compose.yml
+    env_file: ../../../.env

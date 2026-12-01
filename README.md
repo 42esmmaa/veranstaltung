@@ -8,17 +8,37 @@ Hono-Appserver mit TypeScript, Drizzle ORM und PostgreSQL. Der fachliche Aufbau 
 |---|---|
 | `extras/bruno/veranstaltung` | Bruno-Collection mit öffentlichem Bereich, REST und GraphQL |
 | `extras/doc` | AsciiDoc-Projekthandbuch und PlantUML-Quelldateien mit `.plantuml` |
-| `extras/compose/backend` | Compose-Dienste für Appserver und Migrationen |
+| `extras/compose/backend` | Gemeinsamer Einstieg für PostgreSQL und Keycloak wie in der Vorlage |
+| `extras/compose/veranstaltung` | Compose-Dienste für Appserver und Migrationen, entsprechend `extras/compose/buch` |
 | `extras/compose/postgres` | PostgreSQL-Dienst und Datenvolume |
 | `extras/compose/keycloak` | Keycloak-Dienst und Realm-Import |
 | `extras/compose/prometheus-grafana` | Monitoring-Dienste, Prometheus-Konfiguration und Grafana-Provisionierung |
 
-Alle `docker compose`-Befehle in dieser Anleitung werden im Projektstamm ausgeführt.
-Die dortige `compose.yml` bindet die vier Compose-Dateien unter `extras/compose`
-über [Compose `include`](https://docs.docker.com/reference/compose-file/include/) ein.
-Ihre Pfade werden mit `project_directory: .` auf den Projektstamm bezogen. Damit bleiben
-die bisherige `.env`, Dienstnamen, Profile und Volume-Namen erhalten. Die Teil-Dateien
-sind für den gemeinsamen Aufruf über diese Einstiegsdatei vorgesehen.
+Im Ordner `extras/compose/backend` startet wie in der Vorlage ein normales
+`docker compose up` PostgreSQL und Keycloak. Die `compose.yml` dort bindet die
+beiden Dienstdateien mit [Compose `include`](https://docs.docker.com/reference/compose-file/include/)
+ein. Sie verwenden gemeinsam die lokale `.env` aus dem Projektstamm. Der Projektname
+`veranstaltung` stimmt mit dem Einstieg im Projektstamm überein, sodass dieselben
+Volume-Namen verwendet werden.
+
+Nach dem einmaligen Anlegen der lokalen `.env` wie unter **Lokal starten**:
+
+```powershell
+Set-Location extras/compose/backend
+docker compose up
+```
+
+Zum Beenden in diesem Ordner `docker compose down` verwenden. Der Appserver wird
+separat mit `pnpm dev` aus dem Projektstamm gestartet. Für die Keycloak-Admin-Anmeldung
+die beiden Variablen `KC_BOOTSTRAP_ADMIN_USERNAME` und `KC_BOOTSTRAP_ADMIN_PASSWORD`
+in der lokalen `.env` setzen, wie unter **Lokal mit Keycloak anmelden** beschrieben.
+
+Die übrigen `docker compose`-Befehle in dieser Anleitung werden im Projektstamm
+ausgeführt. Die dortige Einstiegsdatei erhält die bisherigen Profile für Appserver,
+OIDC und Monitoring. Das OIDC-Profil wird nur für diesen Einstieg durch
+`extras/compose/keycloak/compose.profile.yml` ergänzt; im Backend-Ordner startet
+Keycloak ohne zusätzlichen Profilparameter. Build-Kontexte und Bind-Mounts sind
+auf die jeweiligen Compose-Dateien abgestimmt.
 
 ## Projekthandbuch
 

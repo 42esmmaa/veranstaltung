@@ -1,9 +1,10 @@
+name: veranstaltung
+
 include:
-  - path: ./extras/compose/backend/compose.yml
-    project_directory: .
+  - path: ./extras/compose/veranstaltung/compose.yml
   - path: ./extras/compose/postgres/compose.yml
-    project_directory: .
-  - path: ./extras/compose/keycloak/compose.yml
-    project_directory: .
+  - path:
+      - ./extras/compose/keycloak/compose.yml
+      - ./extras/compose/keycloak/compose.profile.yml
   - path: ./extras/compose/prometheus-grafana/compose.yml
     project_directory: .

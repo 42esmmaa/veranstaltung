@@ -8,7 +8,7 @@
 
 Die Veranstaltungs-API verwaltet Veranstaltungen, ihre Orte und Ticketangebote. Interessierte suchen und lesen öffentliche Einträge. Angemeldete Veranstalter legen Einträge an und bearbeiten ihre eigenen Veranstaltungen.
 
-Wie in der Dozentenvorlage liegen Zusatzdateien unter `extras`: Die Bruno-Collection unter `extras/bruno/veranstaltung`, dieses Handbuch und die PlantUML-Quellen unter `extras/doc` sowie die nach Diensten aufgeteilten Compose-Dateien unter `extras/compose`. Alle dokumentierten `docker compose`-Befehle werden im Projektstamm ausgeführt. Die dortige Einstiegsdatei bindet die Teil-Dateien ein; `.env`, Dienstnamen, Profile und Volume-Namen bleiben erhalten.
+Wie in der Dozentenvorlage liegen Zusatzdateien unter `extras`: Die Bruno-Collection unter `extras/bruno/veranstaltung`, dieses Handbuch und die PlantUML-Quellen unter `extras/doc` sowie die Compose-Dateien unter `extras/compose`. Nach Einrichtung der lokalen `.env` im Projektstamm startet `docker compose up` im Ordner `extras/compose/backend` PostgreSQL und Keycloak. Dieser Einstieg bindet wie in der Vorlage die Infrastrukturdateien ein. Appserver und Migrationen liegen entsprechend dem Buch-Beispiel unter `extras/compose/veranstaltung`. Die weiteren Compose-Befehle dieses Handbuchs werden im Projektstamm ausgeführt; dort bleiben die Profile für Appserver, OIDC und Monitoring verfügbar. Beide Einstiege verwenden den Projektnamen `veranstaltung` und damit dieselben Volume-Namen.
 
 == Architektur
 
