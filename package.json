@@ -14,7 +14,7 @@
     "fmt:check": "oxfmt --check",
     "test": "vitest run test/unit.test.mts test/metrics.test.mts",
     "test:db": "vitest run test/integration/database.test.mts",
-    "test:bruno": "pnpm --dir extras/bruno/veranstaltung exec bru run Admin REST GraphQL --env veranstaltung -r --bail",
+    "test:bruno": "pnpm --dir extras/bruno/veranstaltung exec bru run Admin REST GraphQL --env veranstaltung --exclude-tags user-token -r --bail",
     "test:bruno:login": "pnpm --dir extras/bruno/veranstaltung exec bru run Admin Keycloak REST GraphQL --env veranstaltung --exclude-tags manuell -r --bail",
     "k6": "k6 run test/lasttest/script.ts",
     "dependency-check": "node --import tsx scripts/dependency-check.mts",

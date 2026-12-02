@@ -282,6 +282,9 @@ pnpm test:bruno
 Remove-Item Env:BRUNO_ACCESS_TOKEN
 ```
 
+Lass `BRUNO_ACCESS_TOKEN` in der Bruno-`.env` dafür auskommentiert. Bruno CLI
+liest einen dort gesetzten Wert mit Vorrang, auch wenn er leer ist.
+
 Die Umgebung `veranstaltung` verwendet `http://127.0.0.1:3000`. Eine andere Adresse kann
 beim CLI-Aufruf mitgegeben werden:
 
@@ -292,27 +295,21 @@ pnpm test:bruno --env-var baseUrl=http://127.0.0.1:3001
 Für die Bruno-Oberfläche **Open Collection** wählen, den Ordner `extras/bruno/veranstaltung`
 öffnen und die Umgebung `veranstaltung` auswählen. Die Collection verwendet wie die
 aktuelle Vorlage `opencollection.yml`, `folder.yml` und YAML-Requests. Die Adresse steht in
-`environments/veranstaltung.yml`. Für das Token die leere Vorlage
-`extras/bruno/veranstaltung/.env.example` nach `extras/bruno/veranstaltung/.env` kopieren und dort lokal
-`BRUNO_ACCESS_TOKEN` setzen. Diese `.env` wird von Git ignoriert.
+`environments/veranstaltung.yml`. Kopiere die Vorlage für die lokalen Testkonten:
+
+```powershell
+Copy-Item extras/bruno/veranstaltung/.env.example extras/bruno/veranstaltung/.env
+```
+
+Diese `.env` wird von Git ignoriert. Für einen direkten Testlauf mit einem bereits
+ausgestellten Token kannst du dort `BRUNO_ACCESS_TOKEN` setzen.
 Die Verwendung von Prozessvariablen entspricht der
 [Bruno-Dokumentation](https://docs.usebruno.com/variables/process-env).
 
-Für die Token-Requests wie in der Vorlage dieselbe lokale Bruno-`.env` ergänzen:
-
-```dotenv
-BRUNO_USERNAME=
-BRUNO_PASSWORD=
-BRUNO_USER_USERNAME=
-BRUNO_USER_PASSWORD=
-BRUNO_CLIENT_SECRET=
-```
-
-`BRUNO_USERNAME` und `BRUNO_PASSWORD` gehören zu einem Nutzer im Realm `veranstaltung`
-mit der Rolle `veranstalter`. Dieser Nutzer entspricht der Bezeichnung **admin**
-in den Requests; gemeint ist kein Administrator des Keycloak-Master-Realms.
-`BRUNO_USER_USERNAME` und `BRUNO_USER_PASSWORD` gehören zu einem zweiten Nutzer ohne
-Veranstalterrolle. Die Nutzer vorher wie unten beschrieben in Keycloak anlegen.
+`BRUNO_USERNAME` und `BRUNO_PASSWORD` sind für `veranstalter-a` vorbelegt.
+Dieses Testkonto entspricht der Bezeichnung **admin** in den Bruno-Requests.
+`BRUNO_USER_USERNAME` und `BRUNO_USER_PASSWORD` sind für das Testkonto `user`
+ohne Veranstalterrolle vorbelegt.
 Beim vorinstallierten öffentlichen Client `veranstaltungs-cli` bleibt
 `BRUNO_CLIENT_SECRET` leer. Die BASIC-Variante sendet die Client-ID im Basic-Header;
 der öffentliche Client benötigt kein Client-Secret.
@@ -331,11 +328,13 @@ Die Ordner entsprechen den passenden Bereichen der Vorlage:
 - `Keycloak`: die sieben Token-Requests wie in der Vorlage; zusätzlich der optionale
   Unterordner `Gerätefluss`.
 - `REST`: Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
-  Ort und Tickets sowie Löschen.
+  Ort und Tickets über die REST-Endpunkte sowie Löschen.
 - `GraphQL/Query` und `GraphQL/Mutation Veranstalter`: öffentliche Suche und
   CRUD-Ablauf mit Veranstalterrolle.
+- `GraphQL/Mutation user`: Schreibversuch mit gültigem Token ohne Veranstalterrolle.
 
-`pnpm test:bruno` führt die 26 Requests unter `Admin`, `REST` und `GraphQL` aus.
+`pnpm test:bruno` führt 27 Requests unter `Admin`, `REST` und `GraphQL` aus.
+Die beiden Schreibversuche mit `userAccessToken` laufen im Passwort-Login-Test.
 Die Reihenfolge der REST-Unterordner erhält den vollständigen Lebenszyklus einer
 eigenen Veranstaltung. Für den Admin-Metrikrequest muss `METRICS_ENABLED=true` sein.
 Direkt unter `Keycloak` liegen wie im Screenshot der Vorlage:
@@ -350,13 +349,13 @@ Direkt unter `Keycloak` liegen wie im Screenshot der Vorlage:
 
 Nach einem erfolgreichen admin-Tokenabruf lassen sich `REST` und `GraphQL` im selben
 Bruno-Fenster ausführen. Das Token wird automatisch als `accessToken` übernommen.
-Die user-Anmeldung speichert ihr Token separat als `userAccessToken`, sodass sie
-das Veranstalter-Token nicht überschreibt. Die beiden Fehlerfälle erwarten bei
-Keycloak `400` mit `invalid_grant`.
+Die user-Anmeldung speichert ihr Token separat als `userAccessToken`. Die
+Schreibversuche mit diesem Token erwarten `403` bei REST und `FORBIDDEN` bei
+GraphQL. Die beiden Anmeldefehler erwarten bei Keycloak `400` mit `invalid_grant`.
 Refresh verwendet das letzte Veranstalter-Refresh-Token. Benutzerkennungen, Passwörter
 und Tokens werden nicht in die Collection-Dateien oder in Logs geschrieben.
 
-Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 33 Requests in
+Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl 36 Requests in
 einem gemeinsamen Lauf aus; die Tokenübernahme erfolgt innerhalb dieses Prozesses:
 
 ```powershell
@@ -801,13 +800,24 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Warte, bis die Keycloak-Konsole unter `http://127.0.0.1:8080/admin/` erreichbar ist.
-Melde dich als lokaler Admin an, wähle den Realm **veranstaltung** und lege zwei
-Testnutzer an. Setze unter **Credentials** je ein lokales Passwort und weise
-beiden unter **Role mapping** die Realm-Rolle **veranstalter** zu.
-Für den 403-Fall kannst du einen weiteren Nutzer ohne diese Rolle anlegen.
-Keycloak speichert den Realm und die Nutzer im eigenen Volume. Beim Neustart
-wird ein vorhandener Realm nicht erneut importiert.
+Keycloak legt beim ersten Import des Realms `veranstaltung` diese lokalen
+Testkonten an. Das Beispielpasswort `p` stammt aus der Hono-Vorlage.
+
+| Benutzer | Passwort | Realm-Rolle | Testfall |
+| --- | --- | --- | --- |
+| `veranstalter-a` | `p` | `veranstalter` | Eigene Veranstaltung anlegen und löschen |
+| `veranstalter-b` | `p` | `veranstalter` | Dieselbe Veranstaltung als anderer Veranstalter löschen wollen |
+| `user` | `p` | Keine Veranstalterrolle | Schreibzugriff ohne Veranstalterrolle prüfen |
+
+Die beiden Veranstalter haben dieselbe Rolle und unterschiedliche Nutzerkennungen.
+Damit lässt sich prüfen, ob der Schreibzugriff an die Eigentümerschaft gebunden ist.
+
+Für einen vorhandenen Realm öffne die Keycloak-Konsole unter
+`http://127.0.0.1:8080/admin/` und melde dich mit den Admin-Zugangsdaten aus der
+Projekt-`.env` an. Wähle im Realm `veranstaltung` unter **Realm settings → Action →
+Partial import** die Datei `extras/compose/keycloak/veranstaltung-realm.json`.
+Wähle nur die Benutzer und für vorhandene Ressourcen **Skip**. Wenn du bereits
+andere Zugangsdaten verwendest, trage sie auch in die lokale Bruno-`.env` ein.
 
 Der Client benötigt die Standard-Client-Scopes `basic` und `roles`. `basic` liefert
 die Nutzerkennung `sub`, aus der die API den Veranstalter bestimmt; `roles` liefert
@@ -827,7 +837,7 @@ $device = Invoke-RestMethod -Method Post -Uri "$oidc/auth/device" -Body @{
 Start-Process $device.verification_uri_complete
 ```
 
-Melde dich im Browser als Testnutzer an und bestätige den angezeigten Code.
+Melde dich im Browser als `veranstalter-a` an und bestätige den angezeigten Code.
 Warte bei `authorization_pending` mindestens `$device.interval` Sekunden vor dem nächsten Versuch.
 
 ```powershell
@@ -843,7 +853,7 @@ $created = Invoke-WebRequest -Method Post -Uri 'http://localhost:3000/veranstalt
 $event = Invoke-RestMethod -Uri ([string]$created.Headers.Location)
 ```
 
-Wiederhole den Gerätefluss als zweiter Veranstalter, bei Bedarf in einem privaten
+Wiederhole den Gerätefluss als `veranstalter-b`, bei Bedarf in einem privaten
 Browserfenster. Ein `DELETE /veranstaltungen/$($event.id)` mit dessen Token muss
 `404` liefern. Mit dem ursprünglichen Token liefert derselbe Aufruf `204`.
 Ohne Token liefert er `401`.

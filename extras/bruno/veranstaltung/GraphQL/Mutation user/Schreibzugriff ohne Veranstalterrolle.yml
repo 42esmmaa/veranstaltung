@@ -1,0 +1,29 @@
+info:
+  name: Schreibzugriff ohne Veranstalterrolle
+  type: graphql
+  seq: 1
+  tags:
+    - user-token
+
+graphql:
+  method: POST
+  url: "{{graphqlUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    query: 'mutation { delete(id: "0") { success } }'
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('GraphQL lehnt Nutzer ohne Veranstalterrolle ab', function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().errors[0].extensions.code).to.equal('FORBIDDEN');
+        });
