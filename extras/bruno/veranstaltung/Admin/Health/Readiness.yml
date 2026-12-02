@@ -10,7 +10,13 @@ http:
     - name: Accept
       value: application/json
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: test('Readiness', function () { expect(res.getStatus()).to.equal(200); expect(res.getBody().status).to.equal('up'); });

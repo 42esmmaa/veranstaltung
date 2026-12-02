@@ -2,6 +2,7 @@ info:
   name: Token ohne Benutzerkennung
   type: http
   seq: 5
+
 http:
   method: QUERY
   url: "{{tokenUrl}}"
@@ -13,6 +14,8 @@ http:
   body:
     type: json
     data: ""
+  auth: inherit
+
 runtime:
   assertions:
     - expression: res.status
@@ -21,6 +24,7 @@ runtime:
     - expression: res.body.status
       operator: eq
       value: "401"
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -2,6 +2,7 @@ info:
   name: Token mit falschem Passwort
   type: http
   seq: 4
+
 http:
   method: QUERY
   url: "{{tokenUrl}}"
@@ -17,6 +18,8 @@ http:
         "username": "{{username}}",
         "password": "ungueltiges-passwort-fuer-bruno-test"
       }
+  auth: inherit
+
 runtime:
   assertions:
     - expression: res.status
@@ -25,6 +28,7 @@ runtime:
     - expression: res.body.status
       operator: eq
       value: "401"
+
 settings:
   encodeUrl: true
   timeout: 0

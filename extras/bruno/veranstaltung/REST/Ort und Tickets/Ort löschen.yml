@@ -5,7 +5,11 @@ info:
 
 http:
   method: DELETE
-  url: "{{restUrl}}/{{restId}}/ort"
+  url: "{{restUrl}}/:id/ort"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -14,12 +18,10 @@ http:
     token: "{{accessToken}}"
 
 runtime:
-  scripts:
-    - type: tests
-      code: |-
-        test('Ort-loeschen', function () {
-          expect(res.getStatus()).to.equal(204);
-        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
 
 settings:
   encodeUrl: true

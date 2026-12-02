@@ -6,16 +6,34 @@ info:
 http:
   method: GET
   url: "{{restUrl}}?kategorie=KONZERT&schlagwort=bruno&page=1&size=5"
+  params:
+    - name: kategorie
+      value: "KONZERT"
+      type: query
+    - name: schlagwort
+      value: "bruno"
+      type: query
+    - name: page
+      value: "1"
+      type: query
+    - name: size
+      value: "5"
+      type: query
   headers:
     - name: Accept
       value: application/json
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: |-
         test('Veranstaltungen-suchen', function () {
-          expect(res.getStatus()).to.equal(200);
           expect(res.getBody().content).to.be.an('array');
           expect(res.getBody().page.number).to.equal(0);
           expect(res.getBody().page.size).to.equal(5);

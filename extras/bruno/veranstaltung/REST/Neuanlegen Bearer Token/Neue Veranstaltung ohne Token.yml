@@ -24,12 +24,17 @@ http:
         ]
       }
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
   scripts:
     - type: tests
       code: |-
         test('REST-ohne-Token', function () {
-          expect(res.getStatus()).to.equal(401);
           expect(res.getBody().status).to.equal(401);
         });
 

@@ -10,7 +10,13 @@ http:
     - name: Accept
       value: application/json
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: test('Metriken', function () { expect(res.getStatus()).to.equal(200); expect(res.getHeader('content-type')).to.match(/^text\/plain/); expect(res.getBody()).to.include('veranstaltung_http_requests_total'); });

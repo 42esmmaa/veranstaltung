@@ -5,19 +5,28 @@ info:
 
 http:
   method: GET
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
     - name: If-None-Match
       value: "{{restEtag}}"
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "304"
   scripts:
     - type: tests
       code: |-
         test('Cache-ETag', function () {
-          expect(res.getStatus()).to.equal(304);
           expect(res.getHeader('etag')).to.equal(bru.getVar('restEtag'));
         });
 

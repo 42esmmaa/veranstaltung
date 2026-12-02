@@ -2,6 +2,7 @@ info:
   name: Neue Veranstaltung
   type: http
   seq: 2
+
 http:
   method: POST
   url: "{{restUrl}}"
@@ -26,7 +27,12 @@ http:
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
   scripts:
     - type: before-request
       code: |-
@@ -43,10 +49,10 @@ runtime:
     - type: tests
       code: |-
         test('Veranstaltung-anlegen', function () {
-          expect(res.getStatus()).to.equal(201);
           expect(res.getHeader('location')).to.match(/\/veranstaltungen\/\d+$/);
           expect(res.getHeader('etag')).to.equal('"0"');
         });
+
 settings:
   encodeUrl: true
   timeout: 0

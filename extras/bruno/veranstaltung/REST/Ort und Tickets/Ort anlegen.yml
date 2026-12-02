@@ -5,7 +5,11 @@ info:
 
 http:
   method: PUT
-  url: "{{restUrl}}/{{restId}}/ort"
+  url: "{{restUrl}}/:id/ort"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -25,11 +29,14 @@ http:
     token: "{{accessToken}}"
 
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
   scripts:
     - type: tests
       code: |-
         test('Ort-anlegen', function () {
-          expect(res.getStatus()).to.equal(201);
           expect(res.getHeader('location')).to.contain('/ort');
         });
 

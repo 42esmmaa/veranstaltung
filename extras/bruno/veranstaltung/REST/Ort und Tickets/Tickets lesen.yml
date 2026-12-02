@@ -5,17 +5,26 @@ info:
 
 http:
   method: GET
-  url: "{{restUrl}}/{{restId}}/tickets"
+  url: "{{restUrl}}/:id/tickets"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: |-
         test('Tickets lesen', function () {
-          expect(res.getStatus()).to.equal(200);
           const ticket = res.getBody().find((item) => String(item.id) === bru.getVar('ticketId'));
           expect(ticket).to.be.an('object');
           expect(ticket.bezeichnung).to.equal('Standard');

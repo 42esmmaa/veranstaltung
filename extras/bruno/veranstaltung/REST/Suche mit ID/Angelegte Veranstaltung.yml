@@ -5,19 +5,28 @@ info:
 
 http:
   method: GET
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: after-response
       code: if (res.getStatus() === 200) bru.setVar('restEtag', res.getHeader('etag'));
     - type: tests
       code: |-
         test('Veranstaltung-lesen', function () {
-          expect(res.getStatus()).to.equal(200);
           expect(String(res.getBody().id)).to.equal(bru.getVar('restId'));
           expect(res.getBody().titel).to.equal('Bruno Jazzabend');
         });

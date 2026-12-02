@@ -2,22 +2,36 @@ info:
   name: Nicht-vorhandene Property
   type: http
   seq: 18
+
 http:
   method: GET
   url: "{{restUrl}}?schlagwort={{restSearchTag}}&php=true"
+  params:
+    - name: schlagwort
+      value: "{{restSearchTag}}"
+      type: query
+    - name: php
+      value: "true"
+      type: query
   headers:
     - name: Accept
       value: application/json
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: |-
         test("Nicht-vorhandene Property", function () {
-          expect(res.getStatus()).to.equal(200);
           expect(res.getBody().content).to.be.an('array');
           expect(res.getBody().content.some(event => String(event.id) === bru.getVar('restId'))).to.equal(true);
           expect(res.getBody().page.totalElements).to.equal(1);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -2,24 +2,34 @@ info:
   name: Nicht-vorhandene Veranstaltung loeschen
   type: http
   seq: 2
+
 http:
   method: DELETE
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
   scripts:
     - type: tests
       code: |-
         test("Nicht-vorhandene Veranstaltung loeschen", function () {
-          expect(res.getStatus()).to.equal(404);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(404);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

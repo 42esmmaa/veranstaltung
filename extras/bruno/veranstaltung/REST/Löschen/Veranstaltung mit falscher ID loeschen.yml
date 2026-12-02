@@ -2,25 +2,35 @@ info:
   name: Veranstaltung mit falscher ID loeschen
   type: http
   seq: 3
+
 http:
   method: DELETE
-  url: "{{restUrl}}/xy"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "xy"
+      type: path
   headers:
     - name: Accept
       value: application/json
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
   scripts:
     - type: tests
       code: |-
         test("Veranstaltung mit falscher ID loeschen", function () {
-          expect(res.getStatus()).to.equal(400);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(400);
           expect(res.getBody().errors.some(error => error.feld === 'id')).to.equal(true);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

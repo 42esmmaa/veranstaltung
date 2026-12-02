@@ -2,6 +2,7 @@ info:
   name: Neue Veranstaltung mit ungültigen Daten
   type: http
   seq: 4
+
 http:
   method: POST
   url: "{{restUrl}}"
@@ -25,14 +26,19 @@ http:
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
   scripts:
     - type: tests
       code: |-
         test('Validierungsfehler', function () {
-          expect(res.getStatus()).to.equal(422);
           expect(res.getBody().errors.some((error) => error.feld === 'preis')).to.equal(true);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

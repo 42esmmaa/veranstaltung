@@ -15,7 +15,13 @@ http:
       - name: client_id
         value: "{{clientId}}"
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: after-response
       code: if (res.getStatus() === 200) { bru.setVar('deviceCode', res.getBody().device_code); bru.setVar('deviceInterval', res.getBody().interval); bru.setVar('accessToken', ''); bru.setVar('refreshToken', ''); }

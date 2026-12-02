@@ -2,9 +2,14 @@ info:
   name: Veranstaltung mit zukuenftiger Version aendern
   type: http
   seq: 7
+
 http:
   method: PUT
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -28,15 +33,20 @@ http:
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "412"
   scripts:
     - type: tests
       code: |-
         test("Veranstaltung mit zukuenftiger Version aendern", function () {
-          expect(res.getStatus()).to.equal(412);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(412);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

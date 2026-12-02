@@ -1,0 +1,61 @@
+info:
+  name: Neue Veranstaltung
+  type: http
+  seq: 2
+  tags:
+    - login
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "titel": "Bruno Jazzabend",
+        "datum": "2027-02-01T19:00:00+01:00",
+        "kategorie": "KONZERT",
+        "preis": "12.50",
+        "schlagwoerter": [
+          "bruno",
+          "{{restSearchTag}}"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar('restId', '');
+        bru.setVar('restEtag', '');
+        bru.setVar('ticketId', '');
+        bru.setVar('restSearchTag', 'bruno-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 201) {
+          bru.setVar('restId', res.getHeader('location').split('/').pop());
+          bru.setVar('restEtag', res.getHeader('etag'));
+        }
+    - type: tests
+      code: |-
+        test('Veranstaltung-anlegen', function () {
+          expect(res.getHeader('location')).to.match(/\/veranstaltungen\/\d+$/);
+          expect(res.getHeader('etag')).to.equal('"0"');
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

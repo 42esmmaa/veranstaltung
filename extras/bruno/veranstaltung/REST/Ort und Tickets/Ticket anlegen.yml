@@ -5,7 +5,11 @@ info:
 
 http:
   method: POST
-  url: "{{restUrl}}/{{restId}}/tickets"
+  url: "{{restUrl}}/:id/tickets"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -25,13 +29,16 @@ http:
     token: "{{accessToken}}"
 
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
   scripts:
     - type: after-response
       code: if (res.getStatus() === 201) bru.setVar('ticketId', res.getHeader('location').split('/').pop());
     - type: tests
       code: |-
         test('Ticket-anlegen', function () {
-          expect(res.getStatus()).to.equal(201);
           expect(res.getHeader('location')).to.match(/\/tickets\/\d+$/);
         });
 

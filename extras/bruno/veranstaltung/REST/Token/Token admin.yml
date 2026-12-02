@@ -2,6 +2,7 @@ info:
   name: Token admin
   type: http
   seq: 1
+
 http:
   method: QUERY
   url: "{{tokenUrl}}"
@@ -17,6 +18,8 @@ http:
         "username": "{{username}}",
         "password": "{{password}}"
       }
+  auth: inherit
+
 runtime:
   assertions:
     - expression: res.status
@@ -40,6 +43,7 @@ runtime:
           bru.setVar('accessToken', res.getBody().access_token);
           bru.setVar('refreshToken', res.getBody().refresh_token);
         }
+
 settings:
   encodeUrl: true
   timeout: 0

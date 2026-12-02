@@ -5,7 +5,11 @@ info:
 
 http:
   method: PUT
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -30,11 +34,14 @@ http:
     token: "{{accessToken}}"
 
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "412"
   scripts:
     - type: tests
       code: |-
         test('Veraltete-Version', function () {
-          expect(res.getStatus()).to.equal(412);
           expect(res.getBody().status).to.equal(412);
         });
 

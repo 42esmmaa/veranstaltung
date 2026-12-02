@@ -2,6 +2,7 @@ info:
   name: Neue Veranstaltung ohne JSON Content-Type
   type: http
   seq: 6
+
 http:
   method: POST
   url: "{{restUrl}}"
@@ -16,15 +17,20 @@ http:
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "415"
   scripts:
     - type: tests
       code: |-
         test("Neue Veranstaltung ohne JSON Content-Type", function () {
-          expect(res.getStatus()).to.equal(415);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(415);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -2,22 +2,33 @@ info:
   name: Nicht-vorhandenes Schlagwort
   type: http
   seq: 13
+
 http:
   method: GET
   url: "{{restUrl}}?schlagwort=fehlt-{{restSearchTag}}"
+  params:
+    - name: schlagwort
+      value: "fehlt-{{restSearchTag}}"
+      type: query
   headers:
     - name: Accept
       value: application/json
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: |-
         test("Nicht-vorhandenes Schlagwort", function () {
-          expect(res.getStatus()).to.equal(200);
           expect(res.getBody().content).to.be.an('array');
           expect(res.getBody().content).to.have.lengthOf(0);
           expect(res.getBody().page.totalElements).to.equal(0);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

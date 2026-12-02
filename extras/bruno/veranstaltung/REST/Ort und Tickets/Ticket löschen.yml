@@ -5,7 +5,14 @@ info:
 
 http:
   method: DELETE
-  url: "{{restUrl}}/{{restId}}/tickets/{{ticketId}}"
+  url: "{{restUrl}}/:id/tickets/:ticketId"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
+    - name: ticketId
+      value: "{{ticketId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -14,12 +21,10 @@ http:
     token: "{{accessToken}}"
 
 runtime:
-  scripts:
-    - type: tests
-      code: |-
-        test('Ticket-loeschen', function () {
-          expect(res.getStatus()).to.equal(204);
-        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
 
 settings:
   encodeUrl: true

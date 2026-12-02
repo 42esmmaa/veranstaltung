@@ -21,10 +21,13 @@ http:
     token: "{{userAccessToken}}"
 
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
   scripts:
     - type: tests
       code: |-
         test('REST lehnt Nutzer ohne Veranstalterrolle ab', function () {
-          expect(res.getStatus()).to.equal(403);
           expect(res.getBody().status).to.equal(403);
         });

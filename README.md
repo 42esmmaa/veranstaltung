@@ -391,7 +391,7 @@ GraphQL. Die beiden Anmeldefehler erwarten bei Keycloak `400` mit `invalid_grant
 Refresh verwendet das letzte Veranstalter-Refresh-Token. Benutzerkennungen, Passwörter
 und Tokens werden nicht in die Collection-Dateien oder in Logs geschrieben.
 
-Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 72 Requests in
+Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 78 Requests in
 einem gemeinsamen Lauf aus; die Tokenübernahme erfolgt innerhalb dieses Prozesses:
 
 ```powershell

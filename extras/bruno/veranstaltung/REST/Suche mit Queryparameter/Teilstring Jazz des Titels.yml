@@ -2,22 +2,36 @@ info:
   name: Teilstring Jazz des Titels
   type: http
   seq: 5
+
 http:
   method: GET
   url: "{{restUrl}}?schlagwort={{restSearchTag}}&q=Jazz"
+  params:
+    - name: schlagwort
+      value: "{{restSearchTag}}"
+      type: query
+    - name: q
+      value: "Jazz"
+      type: query
   headers:
     - name: Accept
       value: application/json
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: tests
       code: |-
         test("Teilstring Jazz des Titels", function () {
-          expect(res.getStatus()).to.equal(200);
           expect(res.getBody().content).to.be.an('array');
           expect(res.getBody().content.some(event => String(event.id) === bru.getVar('restId'))).to.equal(true);
           expect(res.getBody().content.every(event => event.titel.toLowerCase().includes('jazz'))).to.equal(true);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

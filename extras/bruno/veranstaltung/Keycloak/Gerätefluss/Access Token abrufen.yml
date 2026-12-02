@@ -19,7 +19,13 @@ http:
       - name: device_code
         value: "{{deviceCode}}"
 
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: after-response
       code: if (res.getStatus() === 200) { bru.setVar('accessToken', res.getBody().access_token); if (res.getBody().refresh_token) bru.setVar('refreshToken', res.getBody().refresh_token); }

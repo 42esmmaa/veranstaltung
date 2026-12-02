@@ -2,22 +2,33 @@ info:
   name: ID ausserhalb des Zahlenbereichs
   type: http
   seq: 6
+
 http:
   method: GET
-  url: "{{restUrl}}/2147483648"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "2147483648"
+      type: path
   headers:
     - name: Accept
       value: application/json
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
   scripts:
     - type: tests
       code: |-
         test("ID ausserhalb des Zahlenbereichs", function () {
-          expect(res.getStatus()).to.equal(400);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(400);
           expect(res.getBody().errors.some(error => error.feld === 'id')).to.equal(true);
         });
+
 settings:
   encodeUrl: true
   timeout: 0

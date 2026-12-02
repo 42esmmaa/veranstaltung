@@ -2,6 +2,7 @@ info:
   name: Refresh Access Token
   type: http
   seq: 7
+
 http:
   method: POST
   url: "{{oidcTokenUrl}}"
@@ -17,7 +18,13 @@ http:
         value: "{{clientId}}"
       - name: refresh_token
         value: "{{refreshToken}}"
+  auth: inherit
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
   scripts:
     - type: after-response
       code: >-
@@ -27,10 +34,12 @@ runtime:
       code: >-
         test('Token erhalten', function () { expect(res.getStatus()).to.equal(200);
         expect(res.getBody().access_token).to.be.a('string'); });
+
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: true
+
 docs: Ein vorheriger Tokenabruf im selben Collection-Lauf muss refreshToken gesetzt haben.

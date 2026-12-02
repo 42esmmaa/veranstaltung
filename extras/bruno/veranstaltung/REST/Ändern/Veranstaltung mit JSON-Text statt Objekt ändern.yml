@@ -2,9 +2,14 @@ info:
   name: Veranstaltung mit JSON-Text statt Objekt ändern
   type: http
   seq: 5
+
 http:
   method: PUT
-  url: "{{restUrl}}/{{restId}}"
+  url: "{{restUrl}}/:id"
+  params:
+    - name: id
+      value: "{{restId}}"
+      type: path
   headers:
     - name: Accept
       value: application/json
@@ -18,15 +23,20 @@ http:
   auth:
     type: bearer
     token: "{{accessToken}}"
+
 runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "422"
   scripts:
     - type: tests
       code: |-
         test("Veranstaltung mit JSON-Text statt Objekt ändern", function () {
-          expect(res.getStatus()).to.equal(422);
           expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
           expect(res.getBody().status).to.equal(422);
         });
+
 settings:
   encodeUrl: true
   timeout: 0
