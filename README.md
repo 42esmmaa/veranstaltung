@@ -257,7 +257,12 @@ PostgreSQL. Dafür `DATABASE_URL` in der aktuellen Shell auf eine separate Testd
 setzen, zuerst `pnpm db:migrate` und danach `pnpm test:db` ausführen.
 Die Tests legen eigene Datensätze an und löschen sie wieder. Ein laufender Appserver
 oder Keycloak ist für diese Tests nicht erforderlich; die HTTP-Aufrufe laufen innerhalb
-der Hono-App. Der tatsächliche Keycloak-Login wird wie unten beschrieben separat geprüft.
+der Hono-App.
+
+`pnpm test:http` verwendet Node-`fetch` gegen den laufenden Appserver und einen frisch
+importierten Keycloak-Realm. Mit den Testkonten `veranstalter-a` und `veranstalter-b`
+prüft der Test, dass ein anderer Veranstalter die Veranstaltung weder per REST ändern
+oder löschen noch per GraphQL löschen kann. Der Eigentümer löscht den Testdatensatz.
 
 Der Workflow `.github/workflows/ci.yml` läuft bei Pushes und Pull Requests. Er verwendet
 Node.js 24 und die in `package.json` festgelegte pnpm-Version, installiert mit
@@ -265,10 +270,10 @@ Node.js 24 und die in `package.json` festgelegte pnpm-Version, installiert mit
 und `pnpm test:db` stellt er eine eigene PostgreSQL-Instanz bereit.
 
 Anschließend startet die CI die gebaute API und einen frischen Keycloak mit dem Realm
-`veranstaltung`. `pnpm test:bruno:login` verwendet die lokalen Beispielkonten aus
-`extras/bruno/veranstaltung/.env.example` und prüft Anmeldung, REST, GraphQL sowie
+`veranstaltung`. Nach `pnpm test:http` verwendet `pnpm test:bruno:login` die
+Beispielkonten aus `extras/bruno/veranstaltung/.env.example` und prüft Anmeldung, REST, GraphQL sowie
 Schreibzugriffe mit und ohne Veranstalterrolle. Schlägt eine Prüfung fehl, schlägt der
-CI-Job fehl. Beim Bruno-Schritt erscheinen die API- und Keycloak-Logs im Fehlerfall.
+CI-Job fehl. Beim HTTP- und Bruno-Schritt erscheinen die API- und Keycloak-Logs im Fehlerfall.
 
 ## Bruno
 
