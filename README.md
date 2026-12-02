@@ -262,8 +262,13 @@ der Hono-App. Der tatsächliche Keycloak-Login wird wie unten beschrieben separa
 Der Workflow `.github/workflows/ci.yml` läuft bei Pushes und Pull Requests. Er verwendet
 Node.js 24 und die in `package.json` festgelegte pnpm-Version, installiert mit
 `--frozen-lockfile` und führt die fünf Prüfungen aus der Tabelle aus. Für Migrationen
-und `pnpm test:db` stellt er eine eigene PostgreSQL-Instanz bereit. Schlägt eine Prüfung
-fehl, schlägt der CI-Job fehl; auch Oxlint und die Oxfmt-Formatprüfung sind Pflichtschritte.
+und `pnpm test:db` stellt er eine eigene PostgreSQL-Instanz bereit.
+
+Anschließend startet die CI die gebaute API und einen frischen Keycloak mit dem Realm
+`veranstaltung`. `pnpm test:bruno:login` verwendet die lokalen Beispielkonten aus
+`extras/bruno/veranstaltung/.env.example` und prüft Anmeldung, REST, GraphQL sowie
+Schreibzugriffe mit und ohne Veranstalterrolle. Schlägt eine Prüfung fehl, schlägt der
+CI-Job fehl. Beim Bruno-Schritt erscheinen die API- und Keycloak-Logs im Fehlerfall.
 
 ## Bruno
 
