@@ -15,7 +15,7 @@ http:
       value: application/json
   body:
     type: json
-    data: '{}'
+    data: "{}"
   auth:
     type: bearer
     token: "{{userAccessToken}}"
