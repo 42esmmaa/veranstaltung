@@ -1,0 +1,25 @@
+info:
+  name: Alle
+  type: http
+  seq: 2
+http:
+  method: GET
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Alle", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().content).to.be.an('array');
+          expect(res.getBody().page.number).to.equal(0);
+          expect(res.getBody().page.size).to.equal(5);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

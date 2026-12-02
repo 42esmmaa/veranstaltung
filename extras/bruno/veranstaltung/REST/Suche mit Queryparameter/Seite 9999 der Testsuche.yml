@@ -1,0 +1,26 @@
+info:
+  name: Seite 9999 der Testsuche
+  type: http
+  seq: 4
+http:
+  method: GET
+  url: "{{restUrl}}?schlagwort={{restSearchTag}}&page=9999&size=5"
+  headers:
+    - name: Accept
+      value: application/json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Seite 9999 der Testsuche", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().content).to.be.an('array');
+          expect(res.getBody().content).to.have.lengthOf(0);
+          expect(res.getBody().page.number).to.equal(9998);
+          expect(res.getBody().page.totalElements).to.equal(1);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

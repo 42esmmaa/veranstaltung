@@ -2,7 +2,6 @@ info:
   name: Neue Veranstaltung
   type: http
   seq: 2
-
 http:
   method: POST
   url: "{{restUrl}}"
@@ -20,13 +19,13 @@ http:
         "kategorie": "KONZERT",
         "preis": "12.50",
         "schlagwoerter": [
-          "bruno"
+          "bruno",
+          "{{restSearchTag}}"
         ]
       }
   auth:
     type: bearer
     token: "{{accessToken}}"
-
 runtime:
   scripts:
     - type: before-request
@@ -34,6 +33,7 @@ runtime:
         bru.setVar('restId', '');
         bru.setVar('restEtag', '');
         bru.setVar('ticketId', '');
+        bru.setVar('restSearchTag', 'bruno-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
     - type: after-response
       code: |-
         if (res.getStatus() === 201) {
@@ -47,7 +47,6 @@ runtime:
           expect(res.getHeader('location')).to.match(/\/veranstaltungen\/\d+$/);
           expect(res.getHeader('etag')).to.equal('"0"');
         });
-
 settings:
   encodeUrl: true
   timeout: 0

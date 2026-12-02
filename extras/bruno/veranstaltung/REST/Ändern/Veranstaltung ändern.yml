@@ -2,7 +2,6 @@ info:
   name: Veranstaltung ändern
   type: http
   seq: 1
-
 http:
   method: PUT
   url: "{{restUrl}}/{{restId}}"
@@ -22,13 +21,13 @@ http:
         "kategorie": "KONZERT",
         "preis": "12.50",
         "schlagwoerter": [
-          "bruno"
+          "bruno",
+          "{{restSearchTag}}"
         ]
       }
   auth:
     type: bearer
     token: "{{accessToken}}"
-
 runtime:
   scripts:
     - type: after-response
@@ -39,7 +38,6 @@ runtime:
           expect(res.getStatus()).to.equal(204);
           expect(res.getHeader('etag')).to.equal('"1"');
         });
-
 settings:
   encodeUrl: true
   timeout: 0

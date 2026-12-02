@@ -339,18 +339,37 @@ Die Ordner entsprechen den passenden Bereichen der Vorlage:
 - `Admin/Health` und `Admin/Prometheus`: Health, Liveness, Readiness und HTTP-Metriken.
 - `Keycloak`: die sieben Token-Requests wie in der Vorlage; zusätzlich der optionale
   Unterordner `Gerätefluss`.
-- `REST`: Token, Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
+- `REST`: Token, Neuanlegen Bearer Token, Suche mit Queryparameter, Suche mit ID, Ändern,
   Ort und Tickets über die REST-Endpunkte sowie Löschen.
 - `GraphQL/Query` und `GraphQL/Mutation Veranstalter`: öffentliche Suche und
   CRUD-Ablauf mit Veranstalterrolle.
 - `GraphQL/Mutation user`: Schreibversuch mit gültigem Token ohne Veranstalterrolle.
 
-`pnpm test:bruno` führt die 27 Requests unter `Admin`, `REST` und `GraphQL` mit einem
+`pnpm test:bruno` führt die 58 Requests unter `Admin`, `REST` und `GraphQL` mit einem
 bereits vorhandenen Token aus. Der als `login` markierte Ordner `REST/Token` wird
 dabei ebenso übersprungen wie die mit `user-token` markierten Schreibversuche ohne
 Veranstalterrolle. Diese Fälle laufen im Passwort-Login-Test.
 Die Reihenfolge der REST-Unterordner erhält den vollständigen Lebenszyklus einer
 eigenen Veranstaltung. Für den Admin-Metrikrequest muss `METRICS_ENABLED=true` sein.
+Der Anlege-Request erzeugt zusätzlich das eindeutige Schlagwort `restSearchTag`.
+Die folgenden Suchbeispiele verwenden es, um ihre eigene Testveranstaltung auch
+bei vorhandenen Daten zuverlässig zu finden. Deshalb zuerst **Neue Veranstaltung**
+senden und anschließend die Suchordner ausführen.
+
+Die zusätzlichen REST-Beispiele orientieren sich an der Dozentenvorlage und prüfen
+Titel, Kategorie, Zeitpunkt, Schlagwort, kombinierte Filter und Seitennavigation.
+Weitere Fälle zeigen ungültige Suchparameter und IDs, fehlende Einträge, `ETag`,
+ein nicht unterstütztes Antwortformat sowie Fehler beim Anlegen, Ändern und Löschen.
+Dabei gilt der Vertrag unserer API: ungültige IDs liefern `400`, fehlende Einträge
+`404`, unbekannte Suchparameter werden ignoriert und ungültige Seitenwerte fallen
+auf die Standardwerte zurück. Ein JSON-Text statt eines Objekts ergibt `422`,
+ein falscher `Content-Type` beim Schreiben `415`.
+
+Am 02.12.2026 bestanden nach dieser Erweiterung alle 58 Standard-Requests und
+alle 72 Requests einschließlich Login gegen einen isolierten echten Keycloak 26.8.2
+und eine frische PostgreSQL-Datenbank. Nach beiden Läufen waren keine Veranstaltungen
+der Tests mehr vorhanden. Die persönliche Bruno-Umgebung blieb unverändert;
+geprüft wurde mit der CLI und einer separaten Testumgebung.
 Direkt unter `Keycloak` liegen wie im Screenshot der Vorlage:
 
 1. `New Access Token "admin"`
@@ -369,7 +388,7 @@ GraphQL. Die beiden Anmeldefehler erwarten bei Keycloak `400` mit `invalid_grant
 Refresh verwendet das letzte Veranstalter-Refresh-Token. Benutzerkennungen, Passwörter
 und Tokens werden nicht in die Collection-Dateien oder in Logs geschrieben.
 
-Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 41 Requests in
+Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 72 Requests in
 einem gemeinsamen Lauf aus; die Tokenübernahme erfolgt innerhalb dieses Prozesses:
 
 ```powershell

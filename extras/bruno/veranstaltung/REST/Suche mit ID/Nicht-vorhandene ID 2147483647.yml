@@ -1,0 +1,24 @@
+info:
+  name: Nicht-vorhandene ID 2147483647
+  type: http
+  seq: 4
+http:
+  method: GET
+  url: "{{restUrl}}/2147483647"
+  headers:
+    - name: Accept
+      value: application/json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Nicht-vorhandene ID 2147483647", function () {
+          expect(res.getStatus()).to.equal(404);
+          expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
+          expect(res.getBody().status).to.equal(404);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,11 +1,10 @@
 info:
-  name: Ungültige Eingaben
+  name: Veranstaltung ohne Versionsnummer aendern
   type: http
   seq: 3
-
 http:
-  method: POST
-  url: "{{restUrl}}"
+  method: PUT
+  url: "{{restUrl}}/{{restId}}"
   headers:
     - name: Accept
       value: application/json
@@ -15,30 +14,29 @@ http:
     type: json
     data: |-
       {
-        "titel": "Bruno Jazzabend",
+        "titel": "Bruno Jazzabend aktualisiert",
         "datum": "2027-02-01T19:00:00+01:00",
         "kategorie": "KONZERT",
-        "preis": "ungueltig",
+        "preis": "12.50",
         "schlagwoerter": [
-          "bruno"
+          "bruno",
+          "{{restSearchTag}}"
         ]
       }
   auth:
     type: bearer
     token: "{{accessToken}}"
-
 runtime:
   scripts:
     - type: tests
       code: |-
-        test('Validierungsfehler', function () {
-          expect(res.getStatus()).to.equal(422);
-          expect(res.getBody().errors.some((error) => error.feld === 'preis')).to.equal(true);
+        test("Veranstaltung ohne Versionsnummer aendern", function () {
+          expect(res.getStatus()).to.equal(428);
+          expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
+          expect(res.getBody().status).to.equal(428);
         });
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

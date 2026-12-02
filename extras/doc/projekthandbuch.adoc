@@ -148,13 +148,17 @@ Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.mts[GraphQL-Schema] enthä
 |`pnpm test` |Vitest prüft unter anderem Validierung, Authentifizierung, Fehlerfälle und Logging ohne laufende Dienste.
 |`pnpm test:db` |Integrationstests mit PostgreSQL für REST, GraphQL, Relationen und Eigentümerschaft. `DATABASE_URL` in der Shell auf eine separate Testdatenbank setzen und vorher `pnpm db:migrate` ausführen.
 |`pnpm test:http` |Vitest sendet HTTP-Anfragen per Node-`fetch` an die laufende API. Mit zwei Konten aus einem frischen Keycloak-Realm prüft der Test die Eigentümerschaft bei REST und GraphQL.
-|`pnpm test:bruno` |27 YAML-Requests unter `Admin`, `REST` und `GraphQL` mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen. Für die Metriken `METRICS_ENABLED=true` setzen. Die mit login beziehungsweise user-token markierten Fälle laufen im Passwort-Login-Test.
-|`pnpm test:bruno:login` |41 Requests einschließlich der sieben Keycloak-Requests, der fünf Requests unter `REST/Token` und der Schreibversuche ohne Veranstalterrolle. Die lokale Bruno-`.env` mit Veranstalter- und Nutzerzugangsdaten ergänzen. Im bestehenden Client `veranstaltungs-cli` Direct Access Grants aktivieren; der Realm-Import enthält diese Einstellung für neue Realms. Die Bezeichnung admin meint einen Nutzer mit der Rolle veranstalter, keinen Keycloak-Administrator. Der optionale Gerätefluss wird übersprungen.
+|`pnpm test:bruno` |58 YAML-Requests unter `Admin`, `REST` und `GraphQL` mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen. Für die Metriken `METRICS_ENABLED=true` setzen. Die mit login beziehungsweise user-token markierten Fälle laufen im Passwort-Login-Test.
+|`pnpm test:bruno:login` |72 Requests einschließlich der sieben Keycloak-Requests, der fünf Requests unter `REST/Token` und der Schreibversuche ohne Veranstalterrolle. Die lokale Bruno-`.env` mit Veranstalter- und Nutzerzugangsdaten ergänzen. Im bestehenden Client `veranstaltungs-cli` Direct Access Grants aktivieren; der Realm-Import enthält diese Einstellung für neue Realms. Die Bezeichnung admin meint einen Nutzer mit der Rolle veranstalter, keinen Keycloak-Administrator. Der optionale Gerätefluss wird übersprungen.
 |`pnpm k6` |Lasttest gegen eine lokale API mit separater Testdatenbank. k6 installieren und `K6_BASE_URL` sowie `K6_ACCESS_TOKEN` setzen.
 |`pnpm dependency-check` |OWASP-Bericht für Abhängigkeiten. Docker und Netzwerkzugang werden benötigt.
 |===
 
 GitHub Actions führt Formatprüfung, Lint, Typprüfung, Build, Unit-Tests und Datenbanktests aus. Für den HTTP-Test und die Bruno-Login-Collection startet der Workflow die gebaute API mit einer eigenen PostgreSQL-Instanz und einem frischen Keycloak-Realm.
+
+Die REST-Suchbeispiele prüfen Titel, Kategorie, Zeitpunkt, Schlagwort, kombinierte Filter und Seitennavigation. Vor den Suchordnern den Request `Neuanlegen Bearer Token/Neue Veranstaltung` ausführen: Er speichert die eigene ID, den ETag und ein eindeutiges `restSearchTag` als Laufzeitvariablen. Damit beziehen sich die gefilterten Ergebnisse auf die eigene Testveranstaltung. Weitere Beispiele zeigen ungültige Parameter und IDs, fehlende Einträge, Versionskonflikte und nicht unterstützte Formate. JSON-Text statt eines Objekts liefert `422`, ein falscher Content-Type beim Schreiben `415`. Unbekannte Suchparameter werden ignoriert; ungültige Seitenwerte verwenden die Standardwerte.
+
+Am 02.12.2026 bestanden alle 58 Standard-Requests und alle 72 Requests einschließlich Login mit der Bruno-CLI gegen einen isolierten echten Keycloak 26.8.2 und eine frische PostgreSQL-Datenbank. Anschließend waren keine Testveranstaltungen mehr vorhanden. Die persönliche Bruno-Umgebung wurde nicht verändert; die Prüfung verwendete eine separate Testumgebung.
 
 === Monitoring
 

@@ -1,0 +1,32 @@
+info:
+  name: Neue Veranstaltung mit JSON-Text statt Objekt
+  type: http
+  seq: 5
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: '"kein JSON-Objekt"'
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Neue Veranstaltung mit JSON-Text statt Objekt", function () {
+          expect(res.getStatus()).to.equal(422);
+          expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
+          expect(res.getBody().status).to.equal(422);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

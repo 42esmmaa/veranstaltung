@@ -1,0 +1,41 @@
+info:
+  name: Neue Veranstaltung mit ungültigen Daten
+  type: http
+  seq: 4
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "titel": "Bruno Jazzabend",
+        "datum": "2027-02-01T19:00:00+01:00",
+        "kategorie": "KONZERT",
+        "preis": "ungueltig",
+        "schlagwoerter": [
+          "bruno"
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('Validierungsfehler', function () {
+          expect(res.getStatus()).to.equal(422);
+          expect(res.getBody().errors.some((error) => error.feld === 'preis')).to.equal(true);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

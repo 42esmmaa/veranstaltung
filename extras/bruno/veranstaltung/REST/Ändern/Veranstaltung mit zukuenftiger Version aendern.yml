@@ -1,0 +1,44 @@
+info:
+  name: Veranstaltung mit zukuenftiger Version aendern
+  type: http
+  seq: 7
+http:
+  method: PUT
+  url: "{{restUrl}}/{{restId}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+    - name: If-Match
+      value: '"2147483647"'
+  body:
+    type: json
+    data: |-
+      {
+        "titel": "Bruno Jazzabend aktualisiert",
+        "datum": "2027-02-01T19:00:00+01:00",
+        "kategorie": "KONZERT",
+        "preis": "12.50",
+        "schlagwoerter": [
+          "bruno",
+          "{{restSearchTag}}"
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Veranstaltung mit zukuenftiger Version aendern", function () {
+          expect(res.getStatus()).to.equal(412);
+          expect(res.getHeader('content-type')).to.match(/^application\/problem\+json/);
+          expect(res.getBody().status).to.equal(412);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

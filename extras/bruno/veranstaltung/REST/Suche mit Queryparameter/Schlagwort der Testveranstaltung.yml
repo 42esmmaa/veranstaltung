@@ -1,0 +1,25 @@
+info:
+  name: Schlagwort der Testveranstaltung
+  type: http
+  seq: 12
+http:
+  method: GET
+  url: "{{restUrl}}?schlagwort={{restSearchTag}}"
+  headers:
+    - name: Accept
+      value: application/json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Schlagwort der Testveranstaltung", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().content).to.be.an('array');
+          expect(res.getBody().content.some(event => String(event.id) === bru.getVar('restId'))).to.equal(true);
+          expect(res.getBody().content.every(event => event.schlagwoerter.includes(bru.getVar('restSearchTag')))).to.equal(true);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

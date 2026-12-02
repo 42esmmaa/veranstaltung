@@ -1,0 +1,25 @@
+info:
+  name: Zeitpunkt nach der Testveranstaltung
+  type: http
+  seq: 10
+http:
+  method: GET
+  url: "{{restUrl}}?schlagwort={{restSearchTag}}&ab=2027-02-02T00:00:00Z"
+  headers:
+    - name: Accept
+      value: application/json
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Zeitpunkt nach der Testveranstaltung", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().content).to.be.an('array');
+          expect(res.getBody().content).to.have.lengthOf(0);
+          expect(res.getBody().page.totalElements).to.equal(0);
+        });
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
