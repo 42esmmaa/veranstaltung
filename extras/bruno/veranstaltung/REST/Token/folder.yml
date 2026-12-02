@@ -1,0 +1,13 @@
+info:
+  name: Token
+  type: folder
+  seq: 1
+  tags:
+    - login
+request:
+  auth: inherit
+docs:
+  type: text/markdown
+  content: >-
+    Wie in der Vorlage über QUERY /auth/token einen JWT erhalten. Der Login-Lauf führt diese Requests vor den
+    geschützten Schreibzugriffen aus.

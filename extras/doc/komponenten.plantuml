@@ -9,6 +9,8 @@ package "Veranstaltungs-API" {
   [REST-Router] as REST
   [GraphQL Yoga\nResolver] as GraphQL
   [Tokenprüfung\nmit jose] as Auth
+  [Auth-Router\nQUERY /auth/token] as AuthRouter
+  [Keycloak-Service\nTokenabruf] as TokenService
   [Zod-Schemas] as Validation
   [Veranstaltungsservices\nLesen und Schreiben] as Service
   [Eigentümerfilter] as Ownership
@@ -17,10 +19,14 @@ package "Veranstaltungs-API" {
 
 database PostgreSQL as DB
 rectangle "Keycloak JWKS" as JWKS
+rectangle "Keycloak Token-Endpunkt" as TokenEndpoint
 
 App --> Logging
 App --> REST
 App --> GraphQL
+App --> AuthRouter
+AuthRouter --> TokenService
+TokenService --> TokenEndpoint
 App --> Auth : REST-Schreibzugriffe
 GraphQL --> Auth : Mutationen
 REST --> Validation

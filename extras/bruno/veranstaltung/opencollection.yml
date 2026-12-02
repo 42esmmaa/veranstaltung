@@ -25,6 +25,10 @@ request:
       value: "{{baseUrl}}/health"
     - name: prometheusUrl
       value: "{{baseUrl}}/metrics"
+    - name: authUrl
+      value: "{{baseUrl}}/auth"
+    - name: tokenUrl
+      value: "{{authUrl}}/token"
 bundled: false
 extensions:
   bruno:

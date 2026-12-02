@@ -330,12 +330,14 @@ Die Ordner entsprechen den passenden Bereichen der Vorlage:
 - `Admin/Health` und `Admin/Prometheus`: Health, Liveness, Readiness und HTTP-Metriken.
 - `Keycloak`: die sieben Token-Requests wie in der Vorlage; zusätzlich der optionale
   Unterordner `Gerätefluss`.
-- `REST`: Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
+- `REST`: Token, Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
   Ort und Tickets sowie Löschen.
 - `GraphQL/Query` und `GraphQL/Mutation Veranstalter`: öffentliche Suche und
   CRUD-Ablauf mit Veranstalterrolle.
 
-`pnpm test:bruno` führt die 26 Requests unter `Admin`, `REST` und `GraphQL` aus.
+`pnpm test:bruno` führt die 26 Requests unter `Admin`, `REST` und `GraphQL` mit einem
+bereits vorhandenen Token aus. Der als `login` markierte Ordner `REST/Token` wird
+dabei übersprungen.
 Die Reihenfolge der REST-Unterordner erhält den vollständigen Lebenszyklus einer
 eigenen Veranstaltung. Für den Admin-Metrikrequest muss `METRICS_ENABLED=true` sein.
 Direkt unter `Keycloak` liegen wie im Screenshot der Vorlage:
@@ -356,12 +358,36 @@ Keycloak `400` mit `invalid_grant`.
 Refresh verwendet das letzte Veranstalter-Refresh-Token. Benutzerkennungen, Passwörter
 und Tokens werden nicht in die Collection-Dateien oder in Logs geschrieben.
 
-Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 33 Requests in
+Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 38 Requests in
 einem gemeinsamen Lauf aus; die Tokenübernahme erfolgt innerhalb dieses Prozesses:
 
 ```powershell
 pnpm test:bruno:login
 ```
+
+Unter `REST/Token` stehen wie in der Vorlage **Token admin**, **Token "user"**,
+die beiden Fälle mit falschem Benutzernamen beziehungsweise Passwort und
+**Token ohne Benutzerkennung**. Diese Requests verwenden `QUERY /auth/token`
+mit einem JSON-Body aus `username` und `password`. Der Appserver reicht die
+Anmeldung an Keycloak weiter und liefert das Token oder bei ungültigen Eingaben,
+abgelehnter Anmeldung und nicht erreichbarem Keycloak `401` mit Problem Details.
+Die erfolgreich gelesenen Tokens werden wie beim direkten Keycloak-Aufruf in
+Laufzeitvariablen gespeichert. Tokenantworten setzen `Cache-Control: no-store`.
+
+Der Token-Service nutzt die vorhandene OIDC-Konfiguration des Servers. Der Client
+ist standardmäßig `veranstaltungs-cli`; `OIDC_CLIENT_ID` überschreibt diesen Wert.
+Bei einem vertraulichen Client `OIDC_CLIENT_SECRET` ausschließlich in der lokalen
+Server-`.env` setzen. Der vorinstallierte öffentliche Client benötigt kein Secret.
+Der Ordner `REST/Token` läuft vor den übrigen REST-Requests, damit sein
+Veranstalter-Token für die folgenden Schreibzugriffe verwendet wird.
+
+Der erweiterte Lauf mit allen 38 Requests wurde am 02.12.2026 gegen einen
+isolierten echten Keycloak 26.8.2 und eine frische PostgreSQL-Datenbank geprüft.
+Beide erfolgreichen REST-Tokenabrufe und alle drei REST-Fehlerfälle bestanden;
+anschließend funktionierten die CRUD-Zugriffe mit dem über die API erhaltenen Token.
+Zusätzlich wurden Docker-Build und `QUERY /auth/token` über echtes HTTP unter
+Node.js 24.23.0 geprüft. Die vorhandene persönliche Bruno-Umgebung wurde für diese
+Prüfung durch eine separate Testumgebung ersetzt und blieb unverändert.
 
 Der optionale Ordner `Keycloak/Gerätefluss` ist als `manuell` markiert und wird dabei
 übersprungen. Für diesen Ablauf nach **Geräteanmeldung starten** die

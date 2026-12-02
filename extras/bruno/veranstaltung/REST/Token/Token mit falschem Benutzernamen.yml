@@ -1,0 +1,32 @@
+info:
+  name: Token mit falschem Benutzernamen
+  type: http
+  seq: 3
+http:
+  method: QUERY
+  url: "{{tokenUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "nicht-vorhandener-bruno-testnutzer",
+        "password": "{{password}}"
+      }
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+    - expression: res.body.status
+      operator: eq
+      value: "401"
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

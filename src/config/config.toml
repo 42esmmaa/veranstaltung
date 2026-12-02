@@ -11,4 +11,5 @@ level = "info"
 
 # OIDC_ISSUER, OIDC_AUDIENCE und OIDC_JWKS_URL gemeinsam setzen.
 [keycloak]
+clientId = "veranstaltungs-cli"
 allowLoopbackHttp = false

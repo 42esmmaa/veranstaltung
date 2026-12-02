@@ -1,0 +1,47 @@
+info:
+  name: Token "user"
+  type: http
+  seq: 2
+http:
+  method: QUERY
+  url: "{{tokenUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{userUsername}}",
+        "password": "{{userPassword}}"
+      }
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.access_token
+      operator: isString
+    - expression: res.body.refresh_token
+      operator: isString
+    - expression: res.headers['cache-control']
+      operator: matches
+      value: no-store
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar('userAccessToken', '');
+        bru.setVar('userRefreshToken', '');
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 200) {
+          bru.setVar('userAccessToken', res.getBody().access_token);
+          bru.setVar('userRefreshToken', res.getBody().refresh_token);
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

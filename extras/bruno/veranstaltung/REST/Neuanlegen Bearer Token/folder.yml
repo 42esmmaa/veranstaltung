@@ -1,6 +1,6 @@
 info:
   name: Neuanlegen Bearer Token
   type: folder
-  seq: 2
+  seq: 3
 request:
   auth: inherit

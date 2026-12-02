@@ -114,6 +114,7 @@ Die API prüft Signatur, Issuer, Audience und Gültigkeit des Tokens sowie die R
 [cols="1,2,2",options="header"]
 |===
 |Methode |Pfad |Verhalten
+|QUERY |`/auth/token` |Mit JSON-Benutzername und Passwort ein Token von Keycloak erhalten. Ungültige Eingaben oder fehlgeschlagene Anmeldung ergeben `401`. Tokenantworten werden mit `Cache-Control: no-store` ausgeliefert.
 |GET |`/veranstaltungen` |Nach `q`, `kategorie`, `ab` oder `schlagwort` suchen. `page` beginnt bei 1. `size` ist standardmäßig 5.
 |POST |`/veranstaltungen` |Veranstaltung anlegen. Antwort `201` mit `Location` und `ETag`.
 |GET, PUT, DELETE |`/veranstaltungen/:id` |Veranstaltung lesen, ersetzen oder löschen.
@@ -147,7 +148,7 @@ Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.mts[GraphQL-Schema] enthä
 |`pnpm test` |Vitest prüft unter anderem Validierung, Authentifizierung, Fehlerfälle und Logging ohne laufende Dienste.
 |`pnpm test:db` |Integrationstests mit PostgreSQL für REST, GraphQL, Relationen und Eigentümerschaft. `DATABASE_URL` in der Shell auf eine separate Testdatenbank setzen und vorher `pnpm db:migrate` ausführen.
 |`pnpm test:bruno` |26 YAML-Requests unter `Admin`, `REST` und `GraphQL` mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen. Für die Metriken `METRICS_ENABLED=true` setzen. Die manuellen Gerätefluss-Requests unter `Keycloak` werden separat ausgeführt.
-|`pnpm test:bruno:login` |33 Requests einschließlich der sieben Keycloak-Requests wie in der Vorlage. Die lokale Bruno-`.env` mit Veranstalter- und Nutzerzugangsdaten ergänzen. Im bestehenden Keycloak-Client `veranstaltungs-cli` Direct Access Grants aktivieren; der aktualisierte Realm-Import enthält diese Einstellung für neue Realms. Die Bezeichnung admin meint einen Nutzer mit der Rolle veranstalter, keinen Keycloak-Administrator. Der optionale Gerätefluss wird übersprungen.
+|`pnpm test:bruno:login` |38 Requests einschließlich der sieben Keycloak-Requests und der fünf Requests unter `REST/Token` wie in der Vorlage. Die lokale Bruno-`.env` mit Veranstalter- und Nutzerzugangsdaten ergänzen. Im bestehenden Keycloak-Client `veranstaltungs-cli` Direct Access Grants aktivieren; der aktualisierte Realm-Import enthält diese Einstellung für neue Realms. Die Bezeichnung admin meint einen Nutzer mit der Rolle veranstalter, keinen Keycloak-Administrator. Der optionale Gerätefluss wird übersprungen.
 |`pnpm k6` |Lasttest gegen eine lokale API mit separater Testdatenbank. k6 installieren und `K6_BASE_URL` sowie `K6_ACCESS_TOKEN` setzen.
 |`pnpm dependency-check` |OWASP-Bericht für Abhängigkeiten. Docker und Netzwerkzugang werden benötigt.
 |===

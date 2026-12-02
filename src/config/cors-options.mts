@@ -26,7 +26,7 @@ export const corsOptions = {
   // origin: true,
 
   // Access-Control-Allow-Methods
-  allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+  allowMethods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'QUERY'],
   // Access-Control-Allow-Headers
   allowHeaders: [
     'Origin',

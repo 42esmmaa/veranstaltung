@@ -7,6 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import type { Logger } from 'pino';
 import { router as healthRouter } from './admin/health-router.mts';
+import { createRouter as createAuthRouter } from './security/auth-router.mts';
 import { OrganizerRoleRequired } from './security/errors.mts';
 import type { AccessTokenVerifier, Organizer } from './security/roles-required.mts';
 import { corsOptions } from './config/cors-options.mts';
@@ -78,6 +79,7 @@ export function createApp(
 
   app.get('/', (c) => c.json({ message: 'Veranstaltungs-API ist bereit' }));
   app.route('/health', healthRouter);
+  app.route('/auth', createAuthRouter());
   app.route('/veranstaltungen', createVeranstaltungRouter(database));
   app.route('/veranstaltungen', createVeranstaltungWriteRouter(database));
   app.route('/', createGraphqlApp(database, verify));

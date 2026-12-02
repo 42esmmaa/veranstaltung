@@ -19,6 +19,8 @@ export const ConfigSchema = z.object({
       issuer: z.string().default(''),
       audience: z.string().default(''),
       jwksUrl: z.string().default(''),
+      clientId: z.string().min(1).default('veranstaltungs-cli'),
+      clientSecret: z.string().default(''),
       allowLoopbackHttp: z.boolean().default(false),
     })
     .refine(
@@ -62,6 +64,8 @@ export async function getConfig(): Promise<Config> {
         issuer: process.env['OIDC_ISSUER'],
         audience: process.env['OIDC_AUDIENCE'],
         jwksUrl: process.env['OIDC_JWKS_URL'],
+        clientId: process.env['OIDC_CLIENT_ID'],
+        clientSecret: process.env['OIDC_CLIENT_SECRET'],
         allowLoopbackHttp: booleanFromEnv('OIDC_ALLOW_LOOPBACK_HTTP'),
       },
       log: {

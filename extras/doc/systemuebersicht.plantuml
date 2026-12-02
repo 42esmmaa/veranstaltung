@@ -12,7 +12,7 @@ database "PostgreSQL\nSchema veranstaltung" as Datenbank
 Leser --> Client : Veranstaltungen lesen
 Veranstalter --> Client : Eigene Veranstaltungen\nverwalten
 Client --> API : REST oder GraphQL\nBearer-Token für Schreibzugriffe
-Client --> Keycloak : Anmeldung per Gerätefluss\nund Abruf des Access-Tokens
-API --> Keycloak : Öffentliche Signaturschlüssel (JWKS)
+Client --> Keycloak : Anmeldung per Passwort oder Gerätefluss\nund Abruf des Access-Tokens
+API --> Keycloak : Öffentliche Signaturschlüssel (JWKS)\nund Tokenabruf für QUERY /auth/token
 API --> Datenbank : Lesen und Schreiben mit Drizzle
 @enduml

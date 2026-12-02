@@ -20,7 +20,14 @@ test('Konfiguration validiert Port, Log-Level, boolesche Werte und vollständige
   assert.deepEqual(ConfigSchema.parse(defaults), {
     server: { port: 3000, metricsEnabled: false },
     db: { url: '' },
-    keycloak: { issuer: '', audience: '', jwksUrl: '', allowLoopbackHttp: false },
+    keycloak: {
+      issuer: '',
+      audience: '',
+      jwksUrl: '',
+      clientId: 'veranstaltungs-cli',
+      clientSecret: '',
+      allowLoopbackHttp: false,
+    },
     log: { level: 'info' },
   });
   for (const port of [0, 65_536, 1.5, Number.NaN]) {
@@ -385,7 +392,7 @@ test('CORS erlaubt die Ursprünge der Vorlage und beantwortet Preflights vor der
       assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
       assert.equal(
         response.headers.get('Access-Control-Allow-Methods'),
-        'GET,HEAD,POST,PUT,DELETE',
+        'GET,HEAD,POST,PUT,DELETE,QUERY',
       );
       assert.equal(response.headers.get('Access-Control-Max-Age'), '86400');
       const allowed = response.headers
