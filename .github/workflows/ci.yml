@@ -25,6 +25,7 @@ jobs:
       DATABASE_URL: postgresql://veranstaltung:test@localhost:5432/veranstaltung
       COMPOSE_FILE: extras/compose/keycloak/compose.yml
       COMPOSE_PROJECT_NAME: veranstaltung-ci
+      KEYCLOAK_CONTAINER_NAME: veranstaltung-ci-keycloak
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

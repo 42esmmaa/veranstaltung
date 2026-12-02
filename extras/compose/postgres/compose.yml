@@ -1,5 +1,6 @@
 services:
   postgres:
+    container_name: ${POSTGRES_CONTAINER_NAME:-postgres}
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
