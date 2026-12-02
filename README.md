@@ -21,6 +21,9 @@ ein. Sie verwenden gemeinsam die lokale `.env` aus dem Projektstamm. Der Projekt
 `veranstaltung` stimmt mit dem Einstieg im Projektstamm überein, sodass dieselben
 Volume-Namen verwendet werden.
 
+Die lokalen Container heißen `postgres` und `keycloak`. Für parallele Docker-Projekte
+lassen sich die Namen mit `POSTGRES_CONTAINER_NAME` und `KEYCLOAK_CONTAINER_NAME` überschreiben.
+
 Nach dem einmaligen Anlegen der lokalen `.env` wie unter **Lokal starten**:
 
 ```powershell

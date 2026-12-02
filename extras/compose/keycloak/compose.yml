@@ -1,5 +1,6 @@
 services:
   keycloak:
+    container_name: ${KEYCLOAK_CONTAINER_NAME:-keycloak}
     image: quay.io/keycloak/keycloak:26.8.2
     command: [start-dev, --import-realm, --hostname=http://127.0.0.1:8080]
     environment:
