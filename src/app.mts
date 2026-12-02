@@ -17,10 +17,14 @@ import { requestLogger } from './logger/request-logger.mts';
 import { responseTime } from './logger/response-time.mts';
 import { createMetrics } from './monitoring/metrics.mts';
 import { createProblemDetails } from './problem-details.mts';
+import { createImageRouter, imageRequestLimit } from './veranstaltung/router/bild-router.mts';
 import { createGraphqlApp } from './veranstaltung/graphql/graphql-app.mts';
 import { ValidationError } from './veranstaltung/router/input.mts';
 import { createRouter as createVeranstaltungRouter } from './veranstaltung/router/veranstaltung-router.mts';
-import { createRouter as createVeranstaltungWriteRouter } from './veranstaltung/router/veranstaltung-write-router.mts';
+import {
+  createRouter as createVeranstaltungWriteRouter,
+  type EventCreated,
+} from './veranstaltung/router/veranstaltung-write-router.mts';
 import { NotFoundError, StaleVersionError } from './veranstaltung/service/errors.mts';
 
 function databaseCode(error: unknown): unknown {
@@ -41,6 +45,7 @@ export function createApp(
   verify?: AccessTokenVerifier,
   logger: Logger = getLogger('app'),
   metricsEnabled = false,
+  eventCreated?: EventCreated,
 ) {
   const app = new Hono<{ Variables: LoggingVariables & { organizer: Organizer } }>();
   app.use('*', secureHeaders(), cors(corsOptions), securityHeaders, compress());
@@ -67,21 +72,24 @@ export function createApp(
     }
     await next();
   });
-  app.use(
-    '/veranstaltungen/*',
-    bodyLimit({
-      maxSize: 16_384,
-      onError: () => {
-        throw new HTTPException(413, { message: 'Request-Body zu groß.' });
-      },
-    }),
-  );
+  const jsonLimit = bodyLimit({
+    maxSize: 16_384,
+    onError: () => {
+      throw new HTTPException(413, { message: 'Request-Body zu groß.' });
+    },
+  });
+  app.use('/veranstaltungen/*', (c, next) => {
+    const isImageUpload =
+      c.req.method === 'PUT' && /^\/veranstaltungen\/[^/]+\/bild$/.test(c.req.path);
+    return (isImageUpload ? imageRequestLimit : jsonLimit)(c, next);
+  });
 
   app.get('/', (c) => c.json({ message: 'Veranstaltungs-API ist bereit' }));
   app.route('/health', healthRouter);
   app.route('/auth', createAuthRouter());
+  app.route('/veranstaltungen', createImageRouter(database));
   app.route('/veranstaltungen', createVeranstaltungRouter(database));
-  app.route('/veranstaltungen', createVeranstaltungWriteRouter(database));
+  app.route('/veranstaltungen', createVeranstaltungWriteRouter(database, eventCreated));
   app.route('/', createGraphqlApp(database, verify));
 
   app.notFound((c) => createProblemDetails(c, 404, 'Ressource nicht gefunden.'));

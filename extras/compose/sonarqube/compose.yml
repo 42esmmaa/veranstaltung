@@ -1,0 +1,14 @@
+services:
+  sonarqube:
+    image: sonarqube:26.11.0.134175-community
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - data:/opt/sonarqube/data
+      - logs:/opt/sonarqube/logs
+      - extensions:/opt/sonarqube/extensions
+
+volumes:
+  data:
+  logs:
+  extensions:

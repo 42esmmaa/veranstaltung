@@ -1,0 +1,145 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "de2f2dc2-69a3-4e61-b7e9-f964540192f8",
+  "prevIds": [
+    "2f28cd94-0e26-4f7f-baae-9999cff128fe"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "veranstaltung",
+        "veranstaltungsbild"
+      ],
+      "writes": [
+        "s|tbl|veranstaltung.veranstaltungsbild",
+        "n|tbl|veranstaltung.veranstaltungsbild",
+        "e|tbl|veranstaltung.veranstaltungsbild",
+        "n|rel|veranstaltung.veranstaltungsbild",
+        "n|type|veranstaltung.veranstaltungsbild",
+        "n|rel|veranstaltung.veranstaltungsbild_pkey"
+      ],
+      "reads": [
+        "n|sch|veranstaltung"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "veranstaltung",
+        "veranstaltungsbild"
+      ],
+      "writes": [
+        "s|fk|veranstaltung.veranstaltungsbild.veranstaltungsbild_veranstaltung_id_veranstaltung_id_fkey",
+        "n|fk|veranstaltung.veranstaltungsbild.veranstaltungsbild_veranstaltung_id_veranstaltung_id_fkey",
+        "e|fk|veranstaltung.veranstaltungsbild.veranstaltungsbild_veranstaltung_id_veranstaltung_id_fkey",
+        "n|con|veranstaltung.veranstaltungsbild.veranstaltungsbild_veranstaltung_id_veranstaltung_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|veranstaltung.veranstaltungsbild",
+        "n|sch|veranstaltung",
+        "n|tbl|veranstaltung.veranstaltung",
+        "n|sch|veranstaltung",
+        "n|col|veranstaltung.veranstaltungsbild.veranstaltung_id",
+        "n|col|veranstaltung.veranstaltung.id",
+        "e|uniqueness|veranstaltung.veranstaltung.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "name": "veranstaltungsbild",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "table": "veranstaltungsbild",
+        "name": "veranstaltung_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "table": "veranstaltungsbild",
+        "name": "medientyp",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "table": "veranstaltungsbild",
+        "name": "daten",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "table": "veranstaltungsbild",
+        "name": "veranstaltungsbild_veranstaltung_id_veranstaltung_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "veranstaltung_id"
+        ],
+        "schemaTo": "veranstaltung",
+        "tableTo": "veranstaltung",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "veranstaltung",
+        "table": "veranstaltungsbild",
+        "name": "veranstaltungsbild_pkey",
+        "columns": [
+          "veranstaltung_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

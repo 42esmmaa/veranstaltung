@@ -98,3 +98,57 @@ test(
     }
   },
 );
+
+test('Nur der Eigentümer kann ein gültiges Veranstaltungsbild hochladen', async () => {
+  const [owner, other] = await Promise.all([login('veranstalter-a'), login('veranstalter-b')]);
+  const created = await request(new URL('/veranstaltungen', api), {
+    method: 'POST',
+    headers: { Authorization: owner, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      titel: `Bild-Test ${randomUUID()}`,
+      datum: new Date(Date.now() + 86_400_000).toISOString(),
+      kategorie: 'KONZERT',
+      preis: '0.00',
+    }),
+  });
+  assert.equal(created.status, 201);
+  const eventUrl = created.headers.get('Location');
+  assert.ok(eventUrl);
+  const imageUrl = new URL(`${eventUrl}/bild`, api);
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0fgAAAAASUVORK5CYII=',
+    'base64',
+  );
+
+  const upload = (authorization: string, file: Blob) => {
+    const body = new FormData();
+    body.set('file', file, 'bild');
+    return request(imageUrl, { method: 'PUT', headers: { Authorization: authorization }, body });
+  };
+  const image = new Blob([png], { type: 'image/png' });
+
+  try {
+    assert.equal((await request(imageUrl)).status, 404);
+    assert.equal((await upload(owner, new Blob(['text'], { type: 'text/plain' }))).status, 415);
+    assert.equal((await upload(owner, new Blob(['text'], { type: 'image/png' }))).status, 415);
+    assert.equal(
+      (await upload(owner, new Blob([new Uint8Array(512 * 1024 + 1)], { type: 'image/png' })))
+        .status,
+      413,
+    );
+    assert.equal((await upload(owner, image)).status, 204);
+    assert.equal((await upload(other, image)).status, 404);
+    const downloaded = await request(imageUrl);
+    assert.equal(downloaded.status, 200);
+    assert.equal(downloaded.headers.get('Content-Type'), 'image/png');
+    assert.match(downloaded.headers.get('Content-Disposition') ?? '', /^attachment;/);
+    assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), png);
+  } finally {
+    const removed = await request(eventUrl, {
+      method: 'DELETE',
+      headers: { Authorization: owner },
+    });
+    assert.equal(removed.status, 204);
+  }
+  assert.equal((await request(imageUrl)).status, 404);
+});

@@ -1,0 +1,6 @@
+# Ergänzt die Monitoring-Dienste beim Start des Appservers auf dem Host.
+services:
+  prometheus:
+    depends_on: !reset {}
+    volumes:
+      - ./extras/compose/prometheus-grafana/prometheus.host.yml:/etc/prometheus/prometheus.yml:ro

@@ -24,12 +24,15 @@ import {
   validate,
 } from './input.mts';
 
-export function createRouter(database: typeof db) {
+export type EventCreated = (id: number, title: string) => Promise<void>;
+
+export function createRouter(database: typeof db, eventCreated?: EventCreated) {
   const router = new Hono<{ Variables: { organizer: Organizer } }>();
 
   router.post('/', async (c) => {
     const values = await readBody(VeranstaltungSchema, c.req.raw);
     const row = await insert(database, values, c.get('organizer'));
+    await eventCreated?.(row.id, values.titel);
     c.header('Location', `${createBaseUrl(c.req)}/${row.id}`);
     c.header('ETag', formatVersionTag(row.version));
     return c.body(null, 201);

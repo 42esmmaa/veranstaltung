@@ -1,0 +1,4 @@
+id,bezeichnung,preis,kontingent,veranstaltung_id
+900001,Standard,12.00,50,900001
+900002,Ermäßigt,8.00,25,900001
+900003,Workshopplatz,0.00,18,900002

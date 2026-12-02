@@ -10,6 +10,7 @@ import {
   boolean,
   check,
   foreignKey,
+  customType,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
@@ -95,3 +96,15 @@ export const ticket = veranstaltungSchema.table(
     check('ticket_kontingent_check', sql`${table.kontingent} >= 0`),
   ],
 );
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => 'bytea',
+});
+
+export const veranstaltungsbild = veranstaltungSchema.table('veranstaltungsbild', {
+  veranstaltungId: integer('veranstaltung_id')
+    .primaryKey()
+    .references(() => veranstaltung.id, { onDelete: 'cascade' }),
+  medientyp: text().notNull(),
+  daten: bytea().notNull(),
+});

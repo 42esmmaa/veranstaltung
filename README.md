@@ -525,6 +525,54 @@ Der Lasttest wird separat gestartet und ist kein Bestandteil des normalen CI-Lau
 
 ## Monitoring mit Prometheus und Grafana
 
+### Demo mit Keycloak und lokalem Appserver
+
+Verwende Docker Desktop und den freien API-Port 3000. Setze die
+[Keycloak- und Datenbankwerte](#lokal-mit-keycloak-anmelden) in der lokalen
+`.env` und ergänze `METRICS_ENABLED=true`. Wenn noch ein API-Container aus
+einem früheren Monitoring-Start Port 3000 belegt, stoppe zuerst diesen Container.
+
+```powershell
+docker compose --profile monitoring stop app
+docker compose --profile oidc up -d --wait postgres keycloak
+curl.exe -fsS --retry 30 --retry-all-errors --retry-delay 2 -o NUL http://127.0.0.1:8080/realms/veranstaltung/.well-known/openid-configuration
+pnpm db:migrate
+pnpm dev
+```
+
+Starte in einem zweiten Terminal im Projektstamm die Monitoring-Dienste.
+Die Compose-Datei für den Hostbetrieb lässt Prometheus die API auf dem Host abfragen.
+
+```powershell
+docker compose -f compose.monitoring-host.yml --profile monitoring up -d --wait prometheus grafana
+Invoke-WebRequest http://127.0.0.1:3000/metrics
+```
+
+Öffne [Prometheus Targets](http://127.0.0.1:9090/targets) und prüfe nach einem
+Scrape-Intervall, dass `host.docker.internal:3000` für `veranstaltungs-api`
+als `UP` erscheint. Führe `pnpm test:bruno:login` mit der lokalen
+Bruno-Umgebung aus, um Anmeldung und geschützte Schreibzugriffe zu prüfen.
+Erzeuge weitere Anfragen mit folgendem Befehl.
+
+```powershell
+1..15 | ForEach-Object {
+  Invoke-RestMethod http://127.0.0.1:3000/veranstaltungen | Out-Null
+  Start-Sleep -Seconds 1
+}
+```
+
+Öffne das [Grafana-Dashboard](http://127.0.0.1:3001/d/veranstaltungs-api/veranstaltungs-api)
+und prüfe **Anfragen pro Sekunde** für den aktuellen Zeitraum. Die Prometheus-Abfrage
+`sum(veranstaltung_http_requests_total{route="/veranstaltungen",method="GET"})`
+zeigt den zugehörigen Zähler. Die Host-API muss aus Docker erreichbar sein.
+Verwende diesen lokalen Demoaufbau in einem privaten Entwicklungsnetz.
+
+```powershell
+docker compose -f compose.monitoring-host.yml --profile monitoring stop prometheus grafana
+```
+
+### Monitoring mit Appserver im Compose-Netz
+
 Das Compose-Profil `monitoring` startet PostgreSQL, Migrationen, die API,
 Prometheus und Grafana. Setze `DOCKER_DATABASE_URL` in `.env` wie im Abschnitt
 [Appserver mit Docker Compose](#appserver-und-postgresql-mit-docker-compose) beschrieben.
@@ -944,3 +992,132 @@ gegen dieselbe API mit einem echten Veranstalter-Token. Am Ende waren keine
 Testveranstaltungen mehr vorhanden. Die beiden Testcontainer, die temporären
 Nutzer und die erzeugten Zugangsdaten wurden entfernt; bestehende Teamdaten,
 Nutzer und Volumes blieben erhalten.
+
+## Lokale SonarQube-Analyse
+
+```powershell
+docker compose -f extras/compose/sonarqube/compose.yml up -d
+pnpm install --frozen-lockfile
+pnpm test:coverage
+```
+
+Öffne [SonarQube](http://127.0.0.1:9000), ändere beim ersten Login das
+Standardpasswort und erstelle ein lokales Projekt mit dem Key `veranstaltung`.
+Lege ein Analysetoken an. Mit SonarScanner CLI im PATH im Projektstamm ausführen.
+
+```powershell
+$env:SONAR_HOST_URL = 'http://127.0.0.1:9000'
+$env:SONAR_TOKEN = Read-Host 'SonarQube-Token' -MaskInput
+sonar-scanner
+Remove-Item Env:SONAR_TOKEN
+```
+
+Der Scanner analysiert TypeScript aus `src` mit der Projekt-`tsconfig.json`
+und klassifiziert `*.test.mts` unter `test` als Testcode. `pnpm test:coverage` erzeugt den LCOV-Report unter
+`coverage/lcov.info` aus den Unit-, Authentifizierungs- und Metriktests. Die Datenbank-, HTTP- und
+Bruno-Integrationstests laufen weiterhin separat. GitHub Actions führt die vorhandenen Format-, Lint-,
+Typecheck-, Build- und Testschritte für diesen Stand weiterhin aus.
+
+```powershell
+docker compose -f extras/compose/sonarqube/compose.yml down
+```
+
+## CSV-Testdaten
+
+Lege eine separate PostgreSQL-Datenbank namens `veranstaltung_test` an.
+Setze `DATABASE_URL` vorübergehend auf diese Datenbank und führe im Projektstamm
+die Migration und den Import aus. Der Import verwendet den lokalen
+PostgreSQL-Client `psql`.
+
+```powershell
+pnpm db:migrate
+psql $env:DATABASE_URL -f extras/testdaten/import.sql
+psql $env:DATABASE_URL -f extras/testdaten/import.sql
+```
+
+Der Import nutzt feste Fixture-IDs und läuft in einer Transaktion. Beide
+Aufrufe sollen `Campus-Jazzabend / Kulturzentrum / 2` und
+`Workshop Webentwicklung / Campushörsaal / 1` ausgeben. Die Fixtures haben
+eine eigene Veranstalterkennung und lassen sich über die API lesen.
+
+## Demo-Mail mit Mailpit
+
+```powershell
+docker compose -f extras/compose/mailpit/compose.yml up -d
+$env:MAILPIT_SMTP_PORT = '1025'
+pnpm dev
+```
+
+Starte PostgreSQL und Keycloak wie im [Login-Abschnitt](#lokal-mit-keycloak-anmelden).
+Melde dich in Bruno als Veranstalter an und sende **REST → Neuanlegen Bearer
+Token → Neue Veranstaltung**. Nach HTTP 201 liegt die Nachricht
+`Veranstaltung #<id> angelegt` an `demo@example.test` in
+[Mailpit](http://127.0.0.1:8025). SMTP und Web-UI sind lokal gebunden. Falls
+ein Port belegt ist, setze `MAILPIT_SMTP_PORT` bzw. `MAILPIT_WEB_PORT` vor dem
+Compose-Start und verwende denselben SMTP-Port beim Start der API.
+
+Nur der REST-POST löst die Demo-Mail aus. Ohne SMTP-Port in der App-Umgebung
+ist der Versand deaktiviert. Wenn SMTP ausfällt, bleibt die angelegte
+Veranstaltung bestehen und die App protokolliert einen Warnhinweis.
+
+## Lokales HTTPS
+
+Mit [mkcert](https://github.com/FiloSottile/mkcert) im Projektstamm ausführen.
+`mkcert -install` vertraut der lokalen CA im Windows-Zertifikatsspeicher.
+Für Node und Bruno wird die CA zusätzlich über `NODE_EXTRA_CA_CERTS` geladen.
+
+```powershell
+New-Item -ItemType Directory -Force .tls | Out-Null
+mkcert -install
+mkcert -cert-file .tls/localhost.pem -key-file .tls/localhost-key.pem localhost 127.0.0.1
+docker compose --profile oidc stop keycloak
+docker compose -p veranstaltung-keycloak-tls -f extras/compose/keycloak/compose.yml -f extras/compose/keycloak/compose.tls.yml up -d
+$env:NODE_EXTRA_CA_CERTS = Join-Path (mkcert -CAROOT) 'rootCA.pem'
+$env:TLS_CERT_PATH = '.tls/localhost.pem'
+$env:TLS_KEY_PATH = '.tls/localhost-key.pem'
+$env:OIDC_ISSUER = 'https://127.0.0.1:8443/realms/veranstaltung'
+$env:OIDC_JWKS_URL = "$env:OIDC_ISSUER/protocol/openid-connect/certs"
+$env:OIDC_AUDIENCE = 'veranstaltungs-api'
+$env:OIDC_ALLOW_LOOPBACK_HTTP = 'false'
+$env:METRICS_ENABLED = 'true'
+pnpm dev
+```
+
+Der TLS-Keycloak verwendet ein eigenes lokales Datenvolume. Bei einem neuen
+Volume werden die Testkonten aus dem Realm-Import übernommen.
+Die API ist über [HTTPS auf Port 3443](https://127.0.0.1:3443/health) erreichbar,
+Keycloak über [HTTPS auf Port 8443](https://127.0.0.1:8443/admin/).
+Prometheus kann im Hostbetrieb weiterhin Port 3000 abfragen. Beide Listener
+derselben API-Instanz teilen sich das Metrikregister, sodass auch HTTPS-Anfragen
+im Grafana-Dashboard erscheinen.
+
+Im zweiten Terminal dieselbe CA für Bruno setzen und die Bruno-Testkonten in
+der lokalen Bruno-Umgebung hinterlegen. In der GUI die lokale CA als
+vertrauenswürdiges CA-Zertifikat hinterlegen und die beiden URLs entsprechend
+der CLI setzen. Mit Bruno CLI prüfen:
+
+```powershell
+$env:NODE_EXTRA_CA_CERTS = Join-Path (mkcert -CAROOT) 'rootCA.pem'
+pnpm test:bruno:login --env-var baseUrl=https://127.0.0.1:3443 --env-var keycloakUrl=https://127.0.0.1:8443
+```
+
+Den optionalen HTTPS-Listener aktivieren `TLS_CERT_PATH` und `TLS_KEY_PATH`.
+Für den üblichen HTTP-Entwicklungsstart ein frisches Terminal verwenden und
+gegebenenfalls den TLS-Keycloak mit denselben Compose-Optionen stoppen.
+
+## Veranstaltungsbild hochladen und herunterladen
+
+Lege eine Veranstaltung mit einem Veranstalter-Token an. Verwende ihre ID
+für den Multipart-Upload und den öffentlichen Download.
+
+```powershell
+curl.exe -X PUT -H "Authorization: Bearer $env:BRUNO_ACCESS_TOKEN" -F "file=@bild.png;type=image/png" http://127.0.0.1:3000/veranstaltungen/1/bild
+curl.exe -OJ http://127.0.0.1:3000/veranstaltungen/1/bild
+pnpm test:http
+```
+
+Der Upload akzeptiert PNG und JPEG bis 512 KiB und prüft Medientyp und
+Dateisignatur. Nur der Eigentümer kann das Bild ersetzen. Der Download liefert
+das Bild als Anhang. PostgreSQL speichert pro Veranstaltung ein Bild und löscht
+es automatisch mit der Veranstaltung. Die HTTP-Integrationstests prüfen
+Upload, Download, Dateityp, Größenlimit und den fremden Veranstalter.
