@@ -37,3 +37,48 @@ jobs:
       - run: pnpm test
       - run: pnpm db:migrate
       - run: pnpm test:db
+      - name: Bruno-Login-Tests mit Keycloak
+        timeout-minutes: 5
+        shell: bash
+        env:
+          OIDC_ISSUER: http://127.0.0.1:8080/realms/veranstaltung
+          OIDC_AUDIENCE: veranstaltungs-api
+          OIDC_ALLOW_LOOPBACK_HTTP: "true"
+          METRICS_ENABLED: "true"
+        run: |
+          keycloak=(docker compose --project-name veranstaltung-ci --file extras/compose/keycloak/compose.yml)
+          api_log="$(mktemp)"
+          api_pid=
+
+          cleanup() {
+            local status=$?
+            if ((status != 0)); then
+              cat "$api_log"
+              "${keycloak[@]}" logs --no-color keycloak || true
+            fi
+            if [[ -n "$api_pid" ]]; then
+              kill "$api_pid" 2>/dev/null || true
+              wait "$api_pid" 2>/dev/null || true
+            fi
+            "${keycloak[@]}" down --volumes || true
+            rm -f -- "$api_log"
+            exit "$status"
+          }
+          trap cleanup EXIT
+
+          export KC_BOOTSTRAP_ADMIN_USERNAME=ci-admin
+          export KC_BOOTSTRAP_ADMIN_PASSWORD="$(node -e 'console.log(require("node:crypto").randomBytes(24).toString("hex"))')"
+          "${keycloak[@]}" up --detach keycloak
+          export OIDC_JWKS_URL="$OIDC_ISSUER/protocol/openid-connect/certs"
+          node dist/index.mjs >"$api_log" 2>&1 &
+          api_pid=$!
+
+          curl --fail --silent --show-error --output /dev/null --retry 30 --retry-all-errors \
+            --retry-delay 1 --max-time 3 http://127.0.0.1:3000/health/readiness
+          curl --fail --silent --show-error --output /dev/null --retry 60 --retry-all-errors \
+            --retry-delay 2 --max-time 3 "$OIDC_ISSUER/.well-known/openid-configuration"
+
+          set -a
+          source extras/bruno/veranstaltung/.env.example
+          set +a
+          pnpm test:bruno:login
