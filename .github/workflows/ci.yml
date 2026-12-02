@@ -37,8 +37,8 @@ jobs:
       - run: pnpm test
       - run: pnpm db:migrate
       - run: pnpm test:db
-      - name: Bruno-Login-Tests mit Keycloak
-        timeout-minutes: 5
+      - name: HTTP- und Bruno-Tests mit Keycloak
+        timeout-minutes: 6
         shell: bash
         env:
           OIDC_ISSUER: http://127.0.0.1:8080/realms/veranstaltung
@@ -75,8 +75,10 @@ jobs:
 
           curl --fail --silent --show-error --output /dev/null --retry 30 --retry-all-errors \
             --retry-delay 1 --max-time 3 http://127.0.0.1:3000/health/readiness
-          curl --fail --silent --show-error --output /dev/null --retry 60 --retry-all-errors \
+          curl --fail --silent --show-error --output /dev/null --retry 90 --retry-all-errors \
             --retry-delay 2 --max-time 3 "$OIDC_ISSUER/.well-known/openid-configuration"
+
+          pnpm test:http
 
           set -a
           source extras/bruno/veranstaltung/.env.example
