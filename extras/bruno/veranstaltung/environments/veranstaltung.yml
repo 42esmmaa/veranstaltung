@@ -4,3 +4,13 @@ variables:
     value: http://127.0.0.1:3000
   - name: accessToken
     value: "{{process.env.BRUNO_ACCESS_TOKEN}}"
+  - name: username
+    value: "{{process.env.BRUNO_USERNAME}}"
+  - name: password
+    value: "{{process.env.BRUNO_PASSWORD}}"
+  - name: userUsername
+    value: "{{process.env.BRUNO_USER_USERNAME}}"
+  - name: userPassword
+    value: "{{process.env.BRUNO_USER_PASSWORD}}"
+  - name: clientSecret
+    value: "{{process.env.BRUNO_CLIENT_SECRET}}"

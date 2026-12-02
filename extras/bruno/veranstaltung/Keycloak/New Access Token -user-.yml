@@ -1,0 +1,54 @@
+info:
+  name: New Access Token "user"
+  type: http
+  seq: 3
+http:
+  method: POST
+  url: "{{oidcTokenUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: password
+      - name: username
+        value: "{{userUsername}}"
+      - name: password
+        value: "{{userPassword}}"
+      - name: client_id
+        value: "{{clientId}}"
+      - name: client_secret
+        value: "{{clientSecret}}"
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.access_token
+      operator: isString
+    - expression: res.body.refresh_token
+      operator: isString
+    - expression: res.body.expires_in
+      operator: gt
+      value: "0"
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar('userAccessToken', '');
+        bru.setVar('userRefreshToken', '');
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 200) {
+          bru.setVar('userAccessToken', res.getBody().access_token);
+          bru.setVar('userRefreshToken', res.getBody().refresh_token);
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+docs:
+  type: text/markdown
+  content: Anmeldung eines Nutzers ohne Veranstalterrolle. Sein Token wird separat als userAccessToken gespeichert.

@@ -1,8 +1,7 @@
 info:
   name: Refresh Access Token
   type: http
-  seq: 4
-
+  seq: 7
 http:
   method: POST
   url: "{{oidcTokenUrl}}"
@@ -18,19 +17,20 @@ http:
         value: "{{clientId}}"
       - name: refresh_token
         value: "{{refreshToken}}"
-
 runtime:
   scripts:
     - type: after-response
-      code: if (res.getStatus() === 200) { bru.setVar('accessToken', res.getBody().access_token); if (res.getBody().refresh_token) bru.setVar('refreshToken', res.getBody().refresh_token); }
+      code: >-
+        if (res.getStatus() === 200) { bru.setVar('accessToken', res.getBody().access_token); if
+        (res.getBody().refresh_token) bru.setVar('refreshToken', res.getBody().refresh_token); }
     - type: tests
-      code: test('Token erhalten', function () { expect(res.getStatus()).to.equal(200); expect(res.getBody().access_token).to.be.a('string'); });
-
+      code: >-
+        test('Token erhalten', function () { expect(res.getStatus()).to.equal(200);
+        expect(res.getBody().access_token).to.be.a('string'); });
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: true
-
 docs: Ein vorheriger Tokenabruf im selben Collection-Lauf muss refreshToken gesetzt haben.

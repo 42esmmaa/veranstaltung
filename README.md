@@ -298,10 +298,38 @@ aktuelle Vorlage `opencollection.yml`, `folder.yml` und YAML-Requests. Die Adres
 Die Verwendung von Prozessvariablen entspricht der
 [Bruno-Dokumentation](https://docs.usebruno.com/variables/process-env).
 
+Für die Token-Requests wie in der Vorlage dieselbe lokale Bruno-`.env` ergänzen:
+
+```dotenv
+BRUNO_USERNAME=
+BRUNO_PASSWORD=
+BRUNO_USER_USERNAME=
+BRUNO_USER_PASSWORD=
+BRUNO_CLIENT_SECRET=
+```
+
+`BRUNO_USERNAME` und `BRUNO_PASSWORD` gehören zu einem Nutzer im Realm `veranstaltung`
+mit der Rolle `veranstalter`. Dieser Nutzer entspricht der Bezeichnung **admin**
+in den Requests; gemeint ist kein Administrator des Keycloak-Master-Realms.
+`BRUNO_USER_USERNAME` und `BRUNO_USER_PASSWORD` gehören zu einem zweiten Nutzer ohne
+Veranstalterrolle. Die Nutzer vorher wie unten beschrieben in Keycloak anlegen.
+Beim vorinstallierten öffentlichen Client `veranstaltungs-cli` bleibt
+`BRUNO_CLIENT_SECRET` leer. Die BASIC-Variante sendet die Client-ID im Basic-Header;
+der öffentliche Client benötigt kein Client-Secret.
+
+Der Realm-Import aktiviert jetzt zusätzlich **Direct Access Grants** für den
+Passwort-Login wie in der Vorlage. Bei einem bereits vorhandenen Realm unter
+**Clients → veranstaltungs-cli → Settings → Capability config** die Option
+**Direct access grants** einschalten und speichern. Ein Container-Neustart
+importiert einen bestehenden Realm nicht erneut. Dafür keine Nutzer oder Volumes
+löschen. Der bisherige Gerätefluss bleibt ebenfalls aktiviert.
+Siehe [Keycloak: Direct Access Grants](https://www.keycloak.org/docs/latest/server_admin/index.html).
+
 Die Ordner entsprechen den passenden Bereichen der Vorlage:
 
 - `Admin/Health` und `Admin/Prometheus`: Health, Liveness, Readiness und HTTP-Metriken.
-- `Keycloak`: OIDC-Konfiguration, Geräteanmeldung, Tokenabruf und Refresh.
+- `Keycloak`: die sieben Token-Requests wie in der Vorlage; zusätzlich der optionale
+  Unterordner `Gerätefluss`.
 - `REST`: Suche mit Queryparameter, Neuanlegen Bearer Token, Suche mit ID, Ändern,
   Ort und Tickets sowie Löschen.
 - `GraphQL/Query` und `GraphQL/Mutation Veranstalter`: öffentliche Suche und
@@ -310,13 +338,36 @@ Die Ordner entsprechen den passenden Bereichen der Vorlage:
 `pnpm test:bruno` führt die 26 Requests unter `Admin`, `REST` und `GraphQL` aus.
 Die Reihenfolge der REST-Unterordner erhält den vollständigen Lebenszyklus einer
 eigenen Veranstaltung. Für den Admin-Metrikrequest muss `METRICS_ENABLED=true` sein.
-Die vier Keycloak-Requests werden einzeln ausgeführt: Nach **Geräteanmeldung starten**
-die `verification_uri_complete` aus der Antwort im Browser öffnen und anmelden.
-Erst danach **Access Token abrufen** senden. Bei `authorization_pending` mindestens
-das in der ersten Antwort genannte `interval` abwarten. **Refresh Access Token**
-verwendet das zuvor gelesene Refresh-Token. Die Requests speichern Tokens nur in
-temporären Laufzeitvariablen und schreiben sie nicht ins Repository oder in Logs.
-Nach dem Tokenabruf lassen sich `REST` und `GraphQL` im selben Bruno-Fenster ausführen.
+Direkt unter `Keycloak` liegen wie im Screenshot der Vorlage:
+
+1. `New Access Token "admin"`
+2. `New Access Token "admin" BASIC Authentication`
+3. `New Access Token "user"`
+4. `New Access Token Invalid Password`
+5. `New Access Token Invalid Username`
+6. `openid-configuration`
+7. `Refresh Access Token`
+
+Nach einem erfolgreichen admin-Tokenabruf lassen sich `REST` und `GraphQL` im selben
+Bruno-Fenster ausführen. Das Token wird automatisch als `accessToken` übernommen.
+Die user-Anmeldung speichert ihr Token separat als `userAccessToken`, sodass sie
+das Veranstalter-Token nicht überschreibt. Die beiden Fehlerfälle erwarten bei
+Keycloak `400` mit `invalid_grant`.
+Refresh verwendet das letzte Veranstalter-Refresh-Token. Benutzerkennungen, Passwörter
+und Tokens werden nicht in die Collection-Dateien oder in Logs geschrieben.
+
+Mit ausgefüllten Zugangsdaten führt dieser zusätzliche Befehl alle 33 Requests in
+einem gemeinsamen Lauf aus; die Tokenübernahme erfolgt innerhalb dieses Prozesses:
+
+```powershell
+pnpm test:bruno:login
+```
+
+Der optionale Ordner `Keycloak/Gerätefluss` ist als `manuell` markiert und wird dabei
+übersprungen. Für diesen Ablauf nach **Geräteanmeldung starten** die
+`verification_uri_complete` im Browser öffnen und anmelden. Erst danach **Access Token
+abrufen** senden. Bei `authorization_pending` mindestens das genannte `interval`
+abwarten. Auch dieser Ablauf speichert Tokens nur in temporären Laufzeitvariablen.
 
 Die bestehenden 23 Prüfungen für öffentliche Abfragen, fehlende Anmeldung, CRUD,
 Orte und Tickets, Validierungsfehler sowie ETags und Versionskonflikte sind erhalten.
@@ -339,6 +390,16 @@ einschließlich der Übernahme von Gerätecode, Access-Token und Refresh-Token z
 den Requests. Das ist eine Prüfung der Collection und ersetzt die oben beschriebene
 Browserbestätigung beim echten Gerätefluss nicht. Nach dem Lauf waren keine
 Testveranstaltungen mehr vorhanden; Testcontainer und Testvolume wurden entfernt.
+
+Am 02.12.2026 bestanden zusätzlich alle 33 Requests des Passwort-Login-Laufs gegen
+einen isolierten echten Keycloak 26.8.2, frische PostgreSQL-Datenbank und den
+übersetzten Appserver. Geprüft wurden beide erfolgreichen Veranstalter-Anmeldungen
+(Formular und BASIC), die Nutzer-Anmeldung ohne Veranstalterrolle, beide
+`invalid_grant`-Fehlerfälle, OIDC-Konfiguration, Refresh und anschließend die
+vollständigen API-Abläufe. Die API verifizierte die echten Tokens über JWKS;
+der Nutzer ohne Veranstalterrolle erhielt `403` beziehungsweise `FORBIDDEN`.
+Es blieben keine Testveranstaltungen zurück. Die temporären Nutzer, Zugangsdaten,
+Container und das Testvolume wurden entfernt.
 
 ## Lasttest mit Grafana k6
 

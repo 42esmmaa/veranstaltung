@@ -147,6 +147,7 @@ Das {repo}/blob/HEAD/src/veranstaltung/graphql/schema.mts[GraphQL-Schema] enthä
 |`pnpm test` |Vitest prüft unter anderem Validierung, Authentifizierung, Fehlerfälle und Logging ohne laufende Dienste.
 |`pnpm test:db` |Integrationstests mit PostgreSQL für REST, GraphQL, Relationen und Eigentümerschaft. `DATABASE_URL` in der Shell auf eine separate Testdatenbank setzen und vorher `pnpm db:migrate` ausführen.
 |`pnpm test:bruno` |26 YAML-Requests unter `Admin`, `REST` und `GraphQL` mit laufender API und Testdatenbank. `BRUNO_ACCESS_TOKEN` in der Shell setzen und nach dem Lauf entfernen. Für die Metriken `METRICS_ENABLED=true` setzen. Die manuellen Gerätefluss-Requests unter `Keycloak` werden separat ausgeführt.
+|`pnpm test:bruno:login` |33 Requests einschließlich der sieben Keycloak-Requests wie in der Vorlage. Die lokale Bruno-`.env` mit Veranstalter- und Nutzerzugangsdaten ergänzen. Im bestehenden Keycloak-Client `veranstaltungs-cli` Direct Access Grants aktivieren; der aktualisierte Realm-Import enthält diese Einstellung für neue Realms. Die Bezeichnung admin meint einen Nutzer mit der Rolle veranstalter, keinen Keycloak-Administrator. Der optionale Gerätefluss wird übersprungen.
 |`pnpm k6` |Lasttest gegen eine lokale API mit separater Testdatenbank. k6 installieren und `K6_BASE_URL` sowie `K6_ACCESS_TOKEN` setzen.
 |`pnpm dependency-check` |OWASP-Bericht für Abhängigkeiten. Docker und Netzwerkzugang werden benötigt.
 |===

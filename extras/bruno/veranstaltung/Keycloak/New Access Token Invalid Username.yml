@@ -1,0 +1,39 @@
+info:
+  name: New Access Token Invalid Username
+  type: http
+  seq: 5
+http:
+  method: POST
+  url: "{{oidcTokenUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: password
+      - name: username
+        value: nicht-vorhandener-bruno-testnutzer
+      - name: password
+        value: "{{password}}"
+      - name: client_id
+        value: "{{clientId}}"
+      - name: client_secret
+        value: "{{clientSecret}}"
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.error
+      operator: eq
+      value: invalid_grant
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+docs:
+  type: text/markdown
+  content: Prüft die Ablehnung ungültiger Zugangsdaten durch Keycloak.

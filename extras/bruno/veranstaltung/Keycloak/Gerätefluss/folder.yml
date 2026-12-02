@@ -1,0 +1,13 @@
+info:
+  name: Gerätefluss
+  type: folder
+  seq: 8
+  tags:
+    - manuell
+request:
+  auth: inherit
+docs:
+  type: text/markdown
+  content: >-
+    Optionaler Gerätefluss mit Bestätigung im Browser. Diese beiden Requests einzeln ausführen; der automatische
+    Login-Lauf überspringt diesen Ordner.

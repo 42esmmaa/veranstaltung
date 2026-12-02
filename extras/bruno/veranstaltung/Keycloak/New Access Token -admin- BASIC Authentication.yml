@@ -1,0 +1,56 @@
+info:
+  name: New Access Token "admin" BASIC Authentication
+  type: http
+  seq: 2
+http:
+  method: POST
+  url: "{{oidcTokenUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: password
+      - name: username
+        value: "{{username}}"
+      - name: password
+        value: "{{password}}"
+  auth:
+    type: basic
+    username: "{{clientId}}"
+    password: "{{clientSecret}}"
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.access_token
+      operator: isString
+    - expression: res.body.refresh_token
+      operator: isString
+    - expression: res.body.expires_in
+      operator: gt
+      value: "0"
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar('accessToken', '');
+        bru.setVar('refreshToken', '');
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 200) {
+          bru.setVar('accessToken', res.getBody().access_token);
+          bru.setVar('refreshToken', res.getBody().refresh_token);
+        }
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+docs:
+  type: text/markdown
+  content: >-
+    Anmeldung eines Nutzers mit Realm-Rolle veranstalter. admin ist hier die Bezeichnung aus der Vorlage, kein
+    Keycloak-Administratorkonto. Der öffentliche Client benötigt kein Client-Secret; BRUNO_CLIENT_SECRET bleibt leer.
