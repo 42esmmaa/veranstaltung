@@ -1,0 +1,30 @@
+info:
+  name: Schreibzugriff ohne Veranstalterrolle
+  type: http
+  seq: 3
+  tags:
+    - user-token
+
+http:
+  method: POST
+  url: "{{restUrl}}"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: "{}"
+  auth:
+    type: bearer
+    token: "{{userAccessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test('REST lehnt Nutzer ohne Veranstalterrolle ab', function () {
+          expect(res.getStatus()).to.equal(403);
+          expect(res.getBody().status).to.equal(403);
+        });

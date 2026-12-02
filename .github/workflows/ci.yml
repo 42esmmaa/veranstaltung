@@ -23,11 +23,20 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://veranstaltung:test@localhost:5432/veranstaltung
+      COMPOSE_FILE: extras/compose/keycloak/compose.yml
+      COMPOSE_PROJECT_NAME: veranstaltung-ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Keycloak-Testcontainer starten
+        id: keycloak
+        shell: bash
+        run: |
+          KC_BOOTSTRAP_ADMIN_PASSWORD="$(node -e 'console.log(require("node:crypto").randomBytes(24).toString("hex"))')"
+          export KC_BOOTSTRAP_ADMIN_USERNAME=ci-admin KC_BOOTSTRAP_ADMIN_PASSWORD
+          docker compose up --detach keycloak
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm fmt:check
@@ -37,3 +46,55 @@ jobs:
       - run: pnpm test
       - run: pnpm db:migrate
       - run: pnpm test:db
+      - name: HTTP- und Bruno-Tests mit Keycloak
+        timeout-minutes: 6
+        shell: bash
+        env:
+          OIDC_ISSUER: http://127.0.0.1:8080/realms/veranstaltung
+          OIDC_AUDIENCE: veranstaltungs-api
+          OIDC_ALLOW_LOOPBACK_HTTP: "true"
+          METRICS_ENABLED: "true"
+        run: |
+          api_log="$(mktemp)"
+          api_pid=
+
+          cleanup() {
+            local status=$?
+            if ((status != 0)); then
+              cat "$api_log"
+            fi
+            if [[ -n "$api_pid" ]]; then
+              kill "$api_pid" 2>/dev/null || true
+              wait "$api_pid" 2>/dev/null || true
+            fi
+            rm -f -- "$api_log"
+            exit "$status"
+          }
+          trap cleanup EXIT
+
+          export OIDC_JWKS_URL="$OIDC_ISSUER/protocol/openid-connect/certs"
+          node dist/index.mjs >"$api_log" 2>&1 &
+          api_pid=$!
+
+          curl --fail --silent --show-error --output /dev/null --retry 30 --retry-all-errors \
+            --retry-delay 1 --max-time 3 http://127.0.0.1:3000/health/readiness
+          curl --fail --silent --show-error --output /dev/null --retry 90 --retry-all-errors \
+            --retry-delay 2 --max-time 3 "$OIDC_ISSUER/.well-known/openid-configuration"
+
+          pnpm test:http
+
+          set -a
+          source extras/bruno/veranstaltung/.env.example
+          set +a
+          pnpm test:bruno:login
+      - name: Keycloak-Testcontainer entfernen
+        if: ${{ !cancelled() && (steps.keycloak.outcome == 'success' || steps.keycloak.outcome == 'failure') }}
+        timeout-minutes: 1
+        shell: bash
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+        run: |
+          if [[ "$CI_JOB_STATUS" == failure ]]; then
+            docker compose logs --no-color keycloak || true
+          fi
+          docker compose down --volumes

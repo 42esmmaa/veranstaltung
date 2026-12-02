@@ -8,6 +8,34 @@
       { "name": "veranstalter", "description": "Darf eigene Veranstaltungen verwalten" }
     ]
   },
+  "users": [
+    {
+      "username": "veranstalter-a",
+      "enabled": true,
+      "firstName": "Veranstalter",
+      "lastName": "A",
+      "email": "veranstalter-a@example.test",
+      "credentials": [{ "type": "password", "value": "p", "temporary": false }],
+      "realmRoles": ["veranstalter"]
+    },
+    {
+      "username": "veranstalter-b",
+      "enabled": true,
+      "firstName": "Veranstalter",
+      "lastName": "B",
+      "email": "veranstalter-b@example.test",
+      "credentials": [{ "type": "password", "value": "p", "temporary": false }],
+      "realmRoles": ["veranstalter"]
+    },
+    {
+      "username": "user",
+      "enabled": true,
+      "firstName": "Test",
+      "lastName": "User",
+      "email": "user@example.test",
+      "credentials": [{ "type": "password", "value": "p", "temporary": false }]
+    }
+  ],
   "clients": [
     {
       "clientId": "veranstaltungs-cli",
