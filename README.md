@@ -269,11 +269,13 @@ Node.js 24 und die in `package.json` festgelegte pnpm-Version, installiert mit
 `--frozen-lockfile` und führt die fünf Prüfungen aus der Tabelle aus. Für Migrationen
 und `pnpm test:db` stellt er eine eigene PostgreSQL-Instanz bereit.
 
-Anschließend startet die CI die gebaute API und einen frischen Keycloak mit dem Realm
-`veranstaltung`. Nach `pnpm test:http` verwendet `pnpm test:bruno:login` die
+Keycloak importiert den Realm `veranstaltung`, während die CI die Abhängigkeiten installiert,
+die API baut und die bestehenden Tests ausführt. Danach startet die CI die gebaute API.
+Nach `pnpm test:http` verwendet `pnpm test:bruno:login` die
 Beispielkonten aus `extras/bruno/veranstaltung/.env.example` und prüft Anmeldung, REST, GraphQL sowie
 Schreibzugriffe mit und ohne Veranstalterrolle. Schlägt eine Prüfung fehl, schlägt der
-CI-Job fehl. Beim HTTP- und Bruno-Schritt erscheinen die API- und Keycloak-Logs im Fehlerfall.
+CI-Job fehl. Im Fehlerfall erscheinen die API-Logs im HTTP- und Bruno-Schritt.
+Beim Entfernen des Testcontainers gibt die CI die Keycloak-Logs aus.
 
 ## Bruno
 
