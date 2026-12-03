@@ -4,7 +4,8 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.mts';
 import { createAccessTokenVerifier } from './security/roles-required.mts';
 import { db } from './config/db.mts';
-import { getLogger } from './logger/logger.mts';
+import { developmentConsole, getLogger } from './logger/logger.mts';
+import { printStartupBanner } from './logger/startup-banner.mts';
 import { createEventCreatedNotification } from './mail/event-created.mts';
 import { getConfig } from './config/config.mts';
 
@@ -28,7 +29,27 @@ const app = createApp(db, verify, undefined, server.metricsEnabled, eventCreated
 
 const tlsCertPath = process.env['TLS_CERT_PATH'];
 const tlsKeyPath = process.env['TLS_KEY_PATH'];
-if (tlsCertPath !== undefined || tlsKeyPath !== undefined) {
+const tlsEnabled = tlsCertPath !== undefined || tlsKeyPath !== undefined;
+const listeningPorts = new Map<'HTTP' | 'HTTPS', number>();
+const logger = getLogger('index');
+
+function reportListening(protocol: 'HTTP' | 'HTTPS', listeningPort: number) {
+  if (developmentConsole) {
+    listeningPorts.set(protocol, listeningPort);
+    if (listeningPorts.size === (tlsEnabled ? 2 : 1)) {
+      printStartupBanner(app, listeningPorts);
+    }
+    return;
+  }
+
+  if (protocol === 'HTTPS') {
+    logger.info({ port: listeningPort }, 'HTTPS-Appserver gestartet.');
+  } else {
+    logger.info({ port: listeningPort, nodeVersion: process.version }, 'Appserver gestartet.');
+  }
+}
+
+if (tlsEnabled) {
   if (!tlsCertPath || !tlsKeyPath) {
     throw new Error('TLS_CERT_PATH und TLS_KEY_PATH gemeinsam setzen.');
   }
@@ -41,15 +62,8 @@ if (tlsCertPath !== undefined || tlsKeyPath !== undefined) {
       createServer,
       serverOptions: { cert, key, minVersion: 'TLSv1.2' },
     },
-    () => {
-      getLogger('index').info({ port: 3443 }, 'HTTPS-Appserver gestartet.');
-    },
+    (info) => reportListening('HTTPS', info.port),
   );
 }
 
-serve({ fetch: app.fetch, port }, (info) => {
-  getLogger('index').info(
-    { port: info.port, nodeVersion: process.version },
-    'Appserver gestartet.',
-  );
-});
+serve({ fetch: app.fetch, port }, (info) => reportListening('HTTP', info.port));

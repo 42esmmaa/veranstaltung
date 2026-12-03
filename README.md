@@ -96,6 +96,10 @@ Appserver im Watch-Modus starten:
 pnpm dev
 ```
 
+`pnpm dev` zeigt beim Start die registrierten Hono-Routen, Startmeldungen mit
+Zeitstempel und ein ASCII-Banner mit den lokalen Serveradressen und Laufzeitdaten.
+Auch die Request-Logs sind in diesem Modus für die Konsole formatiert.
+
 `PORT` ist standardmäßig `3000`. Für den Start ohne Watch-Modus zuerst `pnpm build` und danach `pnpm start` ausführen.
 
 `pnpm db:generate` wird bei Änderungen am Drizzle-Schema verwendet. Die erzeugte SQL-Migration vor dem Anwenden prüfen.

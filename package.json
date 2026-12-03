@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.mts",
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.mts --startup-banner",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-resources.mts",
     "typecheck": "tsc --noEmit",
@@ -49,6 +49,7 @@
     "drizzle-kit": "1.0.0-rc.5",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
+    "pino-pretty": "13.2.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "vitest": "^5.1.1"
@@ -56,13 +57,13 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "^12.19.0",
+      "version": "12.25.1",
       "onFail": "warn"
     }
   },
   "engines": {
     "node": "^24.0.0",
-    "pnpm": "^12.19.0"
+    "pnpm": "^12.25.1"
   },
-  "packageManager": "pnpm@12.19.0"
+  "packageManager": "pnpm@12.25.1"
 }
