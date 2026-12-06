@@ -22,6 +22,7 @@ import {
   veranstaltungenHandler,
   veranstaltungHandler,
 } from './query-handler.mts';
+import { createRelationLoaders, type RelationLoaders } from './relation-loaders.mts';
 import { typeDefs } from './schema.mts';
 import type {
   OrtInput,
@@ -31,7 +32,8 @@ import type {
   VeranstaltungInput,
 } from './types.mts';
 
-type GraphqlContext = { request: Request; requestLogger: Logger };
+type GraphqlServerContext = { requestLogger: Logger; relations: RelationLoaders };
+type GraphqlContext = GraphqlServerContext & { request: Request };
 
 export function createGraphqlApp(database: typeof db, verify?: AccessTokenVerifier) {
   const resolvers = {
@@ -88,14 +90,21 @@ export function createGraphqlApp(database: typeof db, verify?: AccessTokenVerifi
       ) => deleteTicketHandler(database, veranstaltungId, id, await rolesRequired(request, verify)),
     },
     Veranstaltung: {
-      ort: ({ id }: Veranstaltung) => ortHandler(database, id),
-      tickets: ({ id }: Veranstaltung, pageable: { limit: number; offset: number }) =>
-        ticketsHandler(database, id, pageable),
-      ticket: ({ id: veranstaltungId }: Veranstaltung, { id }: { id: string }) =>
-        ticketHandler(database, veranstaltungId, id),
+      ort: ({ id }: Veranstaltung, _: unknown, { relations }: GraphqlContext) =>
+        ortHandler(relations, id),
+      tickets: (
+        { id }: Veranstaltung,
+        pageable: { limit: number; offset: number },
+        { relations }: GraphqlContext,
+      ) => ticketsHandler(relations, id, pageable),
+      ticket: (
+        { id: veranstaltungId }: Veranstaltung,
+        { id }: { id: string },
+        { relations }: GraphqlContext,
+      ) => ticketHandler(relations, veranstaltungId, id),
     },
   };
-  const yogaServer = createYoga<{ requestLogger: Logger }>({
+  const yogaServer = createYoga<GraphqlServerContext>({
     schema: createSchema({ typeDefs, resolvers }),
     graphqlEndpoint: '/graphql',
     graphiql: false,
@@ -116,13 +125,14 @@ export function createGraphqlApp(database: typeof db, verify?: AccessTokenVerifi
             );
           }
         },
-      } satisfies Plugin<GraphqlContext, Pick<GraphqlContext, 'requestLogger'>>,
+      } satisfies Plugin<GraphqlContext, GraphqlServerContext>,
     ],
   });
   const app = new Hono<{ Variables: Partial<LoggingVariables> }>();
   app.post('/graphql', async (c) => {
     const response = await yogaServer.fetch(c.req.raw, {
       requestLogger: c.get('requestLogger') ?? getLogger('graphql'),
+      relations: createRelationLoaders(database),
     });
     return c.newResponse(response.body, response);
   });

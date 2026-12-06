@@ -57,10 +57,13 @@ PowerShell die API und die Datenbankverbindung.
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:3000/health'
+Invoke-RestMethod 'http://127.0.0.1:3000/health/readiness'
 Invoke-RestMethod 'http://127.0.0.1:3000/veranstaltungen' | ConvertTo-Json -Depth 5
 ```
 
-`/health` liefert `status: ok`. Die zweite Abfrage liefert `content` und `page`.
+`/health` liefert `status: ok`. `/health/readiness` prüft PostgreSQL und liefert
+`status: up`, wenn die Datenbank erreichbar ist. Die letzte Abfrage liefert
+`content` und `page`.
 Bei einer frischen Datenbank kann `content` leer sein. Mit **Strg+C** beendest du
 die API. Falls du die lokale Datenbank ebenfalls anhalten möchtest, verwende
 `docker compose stop postgres`.
@@ -191,7 +194,8 @@ OIDC-Issuer und JWKS aus dem Appcontainer über HTTPS erreichbar sein.
 
 | HTTP-Methode | Pfad | Zweck |
 | --- | --- | --- |
-| `GET` | `/health`, `/health/liveness`, `/health/readiness` | HTTP-App prüfen. |
+| `GET` | `/health`, `/health/liveness` | HTTP-App prüfen. |
+| `GET` | `/health/readiness` | PostgreSQL prüfen. Bei einem Ausfall antwortet die API mit `503`. |
 | `GET` | `/veranstaltungen` | Nach Titel (`q`), Kategorie (`kategorie`), Zeitpunkt (`ab`) oder `schlagwort` suchen. |
 | `POST` | `/veranstaltungen` | Eine Veranstaltung anlegen. |
 | `GET`, `PUT`, `DELETE` | `/veranstaltungen/:id` | Eine Veranstaltung lesen, ersetzen oder löschen. |
@@ -261,10 +265,9 @@ Diagramme verfügbar bleiben.
 | Symptom | Was prüfen? |
 | --- | --- |
 | `EADDRINUSE` bei `pnpm dev` | Mit `Get-NetTCPConnection -LocalPort 3000 -State Listen` den Listener prüfen. Falls schon ein API-Prozess läuft, beende ihn in seinem Terminal mit **Strg+C**, bevor du erneut startest. Bei einem anderen API-Port passe auch Brunos `baseUrl` an. Port `3001` ist standardmäßig Grafana. |
-| `/health` meldet `ok`, `/veranstaltungen` schlägt fehl | PostgreSQL, `DATABASE_URL` und `pnpm db:migrate` prüfen. Der Health-Endpunkt prüft nur die HTTP-App. |
+| `/health/readiness` liefert `503` oder `/veranstaltungen` schlägt fehl | PostgreSQL und `DATABASE_URL` prüfen. Wenn PostgreSQL erreichbar ist, prüfe, ob `pnpm db:migrate` ausgeführt wurde. |
 | `Token admin` liefert `401` | Realm, Testkonto und Passwort prüfen. Bei einem bestehenden Realm unter **Clients → veranstaltungs-cli → Settings → Capability config** die Einstellung **Direct access grants** prüfen. Der Startimport ändert vorhandene Realms nicht. |
 | Login liefert `200`, Schreibrequest liefert `401` | Login erneuern und im Schreibrequest unter **Auth → Bearer Token** prüfen, ob `{{accessToken}}` aus derselben Bruno-Umgebung verwendet wird. Bei älteren Realm-Importen auch den Default-Client-Scope `basic` prüfen. |
-| Docker meldet abweichende pnpm-Version | Das [Dockerfile](Dockerfile) installiert noch `12.19.0`, während [package.json](package.json) `12.25.1` vorgibt. |
 
 Fehlt `veranstalter-a` in einem vorhandenen Realm, öffne in der
 [Keycloak-Admin-Konsole](http://127.0.0.1:8080/admin/) den Realm `veranstaltung`

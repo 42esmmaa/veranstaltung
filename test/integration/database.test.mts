@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { test } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { createApp } from '../../src/app.mts';
 import { db } from '../../src/config/db.mts';
 import { ownerScope } from '../../src/db/ownership.mts';
+import { relations } from '../../src/db/relations.mts';
 import { ort, ticket, veranstaltung } from '../../src/db/schema.mts';
 
 async function testRest() {
@@ -529,6 +532,95 @@ async function testGraphqlMutations() {
   }
 }
 
+async function testGraphqlFetchJoins() {
+  const schlagwort = randomUUID();
+  const fixture = {
+    datum: new Date('2027-02-01T18:00:00Z'),
+    kategorie: 'KONZERT' as const,
+    schlagwoerter: [schlagwort],
+    preis: '12.50',
+    veranstalterId: 'fetch-join-test',
+  };
+  const events = await db
+    .insert(veranstaltung)
+    .values([
+      { ...fixture, titel: 'Erste' },
+      { ...fixture, titel: 'Zweite' },
+    ])
+    .returning({ id: veranstaltung.id });
+  try {
+    const [first, second] = events;
+    assert.ok(first && second);
+    await db.insert(ort).values({
+      name: 'Halle',
+      strasse: 'Weg 1',
+      plz: '12345',
+      stadt: 'Ort',
+      veranstaltungId: first.id,
+    });
+    await db.insert(ticket).values([
+      { bezeichnung: 'Standard', preis: '12.50', kontingent: 5, veranstaltungId: first.id },
+      { bezeichnung: 'Premium', preis: '20.00', kontingent: 2, veranstaltungId: first.id },
+      { bezeichnung: 'Eintritt', preis: '9.00', kontingent: 8, veranstaltungId: second.id },
+    ]);
+    const queries: string[] = [];
+    const app = createApp(
+      drizzle({
+        client: db.$client,
+        relations,
+        logger: {
+          logQuery: (query) => {
+            queries.push(query);
+          },
+        },
+      }),
+    );
+    const response = await app.request('/graphql', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: `query($tag: String!) {
+          veranstaltungen(input: { schlagwort: $tag }) {
+            id
+            ort { name }
+            erste: tickets(limit: 1) { bezeichnung preis }
+            zweite: tickets(limit: 1, offset: 1) { bezeichnung }
+          }
+        }`,
+        variables: { tag: schlagwort },
+      }),
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      data: {
+        veranstaltungen: [
+          {
+            id: String(first.id),
+            ort: { name: 'Halle' },
+            erste: [{ bezeichnung: 'Standard', preis: '12.50' }],
+            zweite: [{ bezeichnung: 'Premium' }],
+          },
+          {
+            id: String(second.id),
+            ort: null,
+            erste: [{ bezeichnung: 'Eintritt', preis: '9.00' }],
+            zweite: [],
+          },
+        ],
+      },
+    });
+    assert.equal(queries.filter((query) => /join lateral/i.test(query)).length, 3);
+    assert.ok(queries.length <= 5, `Zu viele SQL-Abfragen: ${queries.length}`);
+  } finally {
+    await db.delete(veranstaltung).where(
+      inArray(
+        veranstaltung.id,
+        events.map(({ id }) => id),
+      ),
+    );
+  }
+}
+
 test('Migration, Relationen, Eigentümer und Kaskaden', async () => {
   try {
     await db.transaction(async (tx) => {
@@ -617,6 +709,7 @@ test('Migration, Relationen, Eigentümer und Kaskaden', async () => {
     });
     await testRest();
     await testGraphqlMutations();
+    await testGraphqlFetchJoins();
   } finally {
     await db.$client.end();
   }

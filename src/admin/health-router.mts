@@ -14,16 +14,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import { Hono } from 'hono';
+import type { db } from '../config/db.mts';
 
-/**
- * Das Modul besteht aus dem Router für Liveness und Readiness.
- * @packageDocumentation
- */
-export const router = new Hono();
+const readinessQuery = { text: 'select 1', query_timeout: 750 };
 
-router.get('/', (c) => c.json({ status: 'ok' }));
+export function createHealthRouter(database: Pick<typeof db, '$client'>) {
+  const router = new Hono();
 
-router.get('/liveness', (c) => c.json({ status: 'up' }));
+  router.get('/', (c) => c.json({ status: 'ok' }));
+  router.get('/liveness', (c) => c.json({ status: 'up' }));
+  router.get('/readiness', async (c) => {
+    try {
+      await database.$client.query(readinessQuery);
+      return c.json({ status: 'up' });
+    } catch {
+      return c.json({ status: 'down' }, 503);
+    }
+  });
 
-// Wie in der Vorlage wird hier nur die HTTP-App geprüft, keine Datenbankverbindung.
-router.get('/readiness', (c) => c.json({ status: 'up' }));
+  return router;
+}

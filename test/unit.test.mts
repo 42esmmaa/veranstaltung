@@ -474,12 +474,33 @@ test('Startseite und Health-Routen sind ohne Anmeldung und Datenbankzugriff erre
     ['/', { message: 'Veranstaltungs-API ist bereit' }],
     ['/health', { status: 'ok' }],
     ['/health/liveness', { status: 'up' }],
-    ['/health/readiness', { status: 'up' }],
   ] as const) {
     const response = await app.request(path);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), body);
   }
+});
+
+test('Readiness prüft PostgreSQL und meldet einen Ausfall mit 503', async () => {
+  let reachable = true;
+  const app = createApp({
+    $client: {
+      query: async () => {
+        if (!reachable) {
+          throw new Error('Datenbank nicht erreichbar');
+        }
+      },
+    },
+  } as unknown as typeof db);
+  const ready = await app.request('/health/readiness');
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: 'up' });
+
+  reachable = false;
+  const unavailable = await app.request('/health/readiness');
+  assert.equal(unavailable.status, 503);
+  assert.deepEqual(await unavailable.json(), { status: 'down' });
+  assert.equal((await app.request('/health/liveness')).status, 200);
 });
 
 test('GraphQL validiert IDs und Suchparameter vor dem DB-Zugriff', async () => {

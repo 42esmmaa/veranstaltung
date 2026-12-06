@@ -26,7 +26,7 @@ image::komponenten.svg[Komponenten und Abhängigkeiten der Veranstaltungs-API]
 |===
 |Baustein |Aufgabe
 |`src/app.mts`, `src/index.mts` |HTTP-Server starten, REST und GraphQL anbinden, REST-Fehler zentral behandeln.
-|`src/admin/health-router.mts` |`/health`, `/health/liveness` und `/health/readiness` bereitstellen. Wie in der Vorlage wird die HTTP-App geprüft, nicht die Erreichbarkeit von PostgreSQL oder Keycloak.
+|`src/admin/health-router.mts` |`/health` und `/health/liveness` prüfen die HTTP-App. `/health/readiness` prüft zusätzlich PostgreSQL und liefert bei einem Datenbankausfall `503`.
 |`src/veranstaltung/router` |REST-Pfade, HTTP-Statuscodes, Seiteneinteilung und bedingte Anfragen behandeln.
 |`src/veranstaltung/graphql` |GraphQL-Schema und Resolver mit Yoga bereitstellen.
 |`src/veranstaltung/validation`, `src/veranstaltung/service` |Eingaben mit Zod prüfen und Suche, Änderungen sowie Versionsprüfung umsetzen.
@@ -44,7 +44,7 @@ Eine Veranstaltung hat höchstens einen Ort und beliebig viele Tickets. Jeder Or
 
 == Lokal starten und konfigurieren
 
-Vorausgesetzt werden Node.js 24, pnpm 12.19.0 und ein laufendes Docker Desktop. Die Befehle werden in PowerShell im Repository ausgeführt. Die `.env` beim ersten Start aus der Vorlage kopieren. Eine vorhandene `.env` beibehalten und fehlende Werte ergänzen.
+Vorausgesetzt werden Node.js 24, pnpm 12.25.1 und ein laufendes Docker Desktop. Die Befehle werden in PowerShell im Repository ausgeführt. Die `.env` beim ersten Start aus der Vorlage kopieren. Eine vorhandene `.env` beibehalten und fehlende Werte ergänzen.
 
 [source,powershell]
 ----
@@ -55,7 +55,7 @@ pnpm db:migrate
 pnpm dev
 ----
 
-In einer zweiten PowerShell prüft `Invoke-RestMethod http://127.0.0.1:3000/health` den HTTP-Start. Der Endpunkt meldet `status: ok`. Eine Abfrage an `/veranstaltungen` prüft zusätzlich, ob die Anwendung die Datenbank abfragen kann. Der App-Port lässt sich über `PORT` ändern.
+In einer zweiten PowerShell prüft `Invoke-RestMethod http://127.0.0.1:3000/health` den HTTP-Start. Der Endpunkt meldet `status: ok`. `/health/readiness` prüft die PostgreSQL-Verbindung. Eine Abfrage an `/veranstaltungen` prüft zusätzlich den Zugriff auf die Fachdaten. Der App-Port lässt sich über `PORT` ändern.
 
 [cols="1,3",options="header"]
 |===
@@ -128,6 +128,8 @@ Beim Lesen einer einzelnen Veranstaltung liefert ein passender `If-None-Match`-H
 === GraphQL
 
 `POST /graphql` bietet die öffentlichen Abfragen `veranstaltung` und `veranstaltungen` an. Die Ergebnisse können Ort und Tickets als verschachtelte Felder enthalten. `create`, `update` und `delete` bearbeiten Veranstaltungen. Eigene Mutationen ändern Ort und Tickets. Bearer-Token, Rollen und Eigentümerschaft gelten wie bei REST. `update` nimmt die erwartete `version` entgegen. Fehler stehen im Feld `errors`, beispielsweise `UNAUTHENTICATED`, `FORBIDDEN` oder `CONFLICT`.
+
+Innerhalb einer GraphQL-Anfrage bündelt DataLoader die Abfragen für die angeforderten Relationen. Drizzle lädt die Orte per Fetch-Join und die Tickets per Fetch-Join für jede Kombination aus `limit` und `offset`. Die Pagination gilt je Veranstaltung.
 
 [source,powershell]
 ----

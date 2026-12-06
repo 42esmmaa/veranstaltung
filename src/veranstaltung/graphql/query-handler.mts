@@ -1,14 +1,9 @@
 import type { db } from '../../config/db.mts';
 import { NotFoundError } from '../service/errors.mts';
-import {
-  find,
-  findById,
-  findOrtByVeranstaltungId,
-  findTicketById,
-  findTicketsByVeranstaltungId,
-} from '../service/veranstaltung-service.mts';
+import { find, findById } from '../service/veranstaltung-service.mts';
 import { SuchparameterSchema } from '../validation/veranstaltung-validation.mts';
 import { handleError } from './errors.mts';
+import type { RelationLoaders } from './relation-loaders.mts';
 import {
   type SuchParameterInput,
   toNumber,
@@ -38,36 +33,38 @@ export const veranstaltungenHandler = async (
   }
 };
 
-export const ortHandler = async (database: typeof db, id: string) => {
+export const ortHandler = async (relations: RelationLoaders, id: string) => {
   try {
-    return await findOrtByVeranstaltungId(database, toNumber(id));
+    return await relations.places.load(toNumber(id));
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      return null;
-    }
     return handleError(error);
   }
 };
 
 export const ticketsHandler = async (
-  database: typeof db,
+  relations: RelationLoaders,
   id: string,
   pageable: { limit: number; offset: number },
 ) => {
   try {
-    return await findTicketsByVeranstaltungId(
-      database,
-      toNumber(id),
-      pageableSchema.parse(pageable),
-    );
+    return await relations.loadTicketPage(toNumber(id), pageableSchema.parse(pageable));
   } catch (error) {
     return handleError(error);
   }
 };
 
-export const ticketHandler = async (database: typeof db, veranstaltungId: string, id: string) => {
+export const ticketHandler = async (
+  relations: RelationLoaders,
+  veranstaltungId: string,
+  id: string,
+) => {
   try {
-    return await findTicketById(database, toNumber(veranstaltungId), toNumber(id));
+    const eventId = toNumber(veranstaltungId);
+    const ticket = await relations.tickets.load(toNumber(id));
+    if (ticket?.veranstaltungId !== eventId) {
+      throw new NotFoundError('Ressource nicht gefunden.');
+    }
+    return ticket;
   } catch (error) {
     return handleError(error);
   }

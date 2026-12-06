@@ -50,6 +50,27 @@ export const findTicketById = async (database: typeof db, veranstaltungId: numbe
   return row;
 };
 
+export const findVeranstaltungenMitOrt = (database: typeof db, ids: readonly number[]) =>
+  database.query.veranstaltung.findMany({
+    columns: { id: true },
+    where: { id: { in: [...ids] } },
+    with: { ort: true },
+  });
+
+export const findVeranstaltungenMitTickets = (
+  database: typeof db,
+  ids: readonly number[],
+  { limit, offset }: Pick<Suchparameter, 'limit' | 'offset'>,
+) =>
+  database.query.veranstaltung.findMany({
+    columns: { id: true },
+    where: { id: { in: [...ids] } },
+    with: { tickets: { orderBy: { id: 'asc' }, limit, offset } },
+  });
+
+export const findTicketsByIds = (database: typeof db, ids: readonly number[]) =>
+  database.query.ticket.findMany({ where: { id: { in: [...ids] } } });
+
 export const find = async (
   database: typeof db,
   { q, kategorie, ab, schlagwort, limit, offset }: Suchparameter,

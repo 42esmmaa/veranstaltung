@@ -2,7 +2,7 @@ ARG NODE_VERSION=24
 
 FROM node:${NODE_VERSION}-trixie-slim AS base
 
-RUN npm install --global pnpm@12.19.0
+RUN npm install --global pnpm@12.25.1
 WORKDIR /opt/app
 RUN chown node:node /opt/app
 USER node
@@ -40,6 +40,6 @@ COPY --from=dependencies --chown=node:node /opt/app/node_modules ./node_modules
 EXPOSE 3000
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
-  CMD ["node", "--input-type=module", "--eval", "const response = await fetch('http://127.0.0.1:3000/health', { signal: AbortSignal.timeout(2000) }); if (!response.ok) process.exit(1);"]
+  CMD ["node", "--input-type=module", "--eval", "const response = await fetch('http://127.0.0.1:3000/health/readiness', { signal: AbortSignal.timeout(2500) }); if (!response.ok) process.exit(1);"]
 
 ENTRYPOINT ["node", "dist/index.mjs"]
