@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.mts --startup-banner",
-    "start": "node --env-file-if-exists=.env dist/index.mjs",
+    "dev": "node scripts/dev.mts",
+    "start": "node --env-file-if-exists=.env dist/index.mjs --startup-banner",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-resources.mts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",

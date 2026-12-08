@@ -70,8 +70,9 @@ die API. Falls du die lokale Datenbank ebenfalls anhalten möchtest, verwende
 
 Die [TOML-Datei](src/config/config.toml) enthält die Grundkonfiguration.
 Umgebungsvariablen wie `PORT` und `LOG_LEVEL` haben Vorrang. Für einen Start ohne
-Watch-Modus führe `pnpm build` und anschließend `pnpm start` aus. Dabei schreibt
-Pino strukturierte JSON-Logs. `pnpm dev` formatiert die Logs für das Terminal.
+Watch-Modus führe `pnpm build` und anschließend `pnpm start` aus. `pnpm start` und
+`pnpm dev` zeigen das Banner, die Routen und lesbare Logs. Der direkte Aufruf
+`node --env-file-if-exists=.env dist/index.mjs` schreibt strukturierte JSON-Logs.
 
 ## Lokal mit Keycloak anmelden
 

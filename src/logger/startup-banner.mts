@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { findPackageJSON } from 'node:module';
 import { hostname, release, type } from 'node:os';
 import type { Env, Hono } from 'hono';
@@ -44,4 +44,6 @@ export function printStartupBanner<Environment extends Env>(
     bannerLogger.info('%s: %s://127.0.0.1:%d', protocol, protocol.toLowerCase(), port);
   }
   bannerLogger.info('Betriebssystem: %s (%s)', type(), release());
+  bannerLogger.info('Username: %s', process.env['USERNAME'] ?? process.env['USER'] ?? 'unbekannt');
+  bannerLogger.info('Docker Container: %s', existsSync('/.dockerenv'));
 }
